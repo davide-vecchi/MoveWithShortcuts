@@ -185,6 +185,8 @@ public class MoveWithShortcuts {
    *
    * @param shortcutFileNamePolicy The policy for renaming the shortcut files themselves.<br>
    *
+   * @param preserveShortcutTimestamps Whether to preserve the last-write time of the shortcut files that are updated.
+   *
    * @throws IOException                     If the rename / move operation fails.<br>
    *
    * @throws MissingExternalValueException   If the specified {@link #askOriginalPath original path} does not exist.<br>
@@ -196,7 +198,8 @@ public class MoveWithShortcuts {
    *                                         folder} is the same as the specified {@link #askOriginalPath original path}.
    */
   public void run(@NotNull IShortcutsUpdater shortcutsTargetUpdater
-                , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy) throws UserRequestedTermination, IOException {
+                , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy
+                , boolean preserveShortcutTimestamps) throws UserRequestedTermination, IOException {
                 
     assertWindowsOS();
     
@@ -214,17 +217,18 @@ public class MoveWithShortcuts {
     this.appContext.currentVerbosity =   askVerbosity();
     
     if (askStartConfirmation(originalFileOrFolder, destinationFileOrFolder, searchFolder
-                            , shortcutFileNamePolicy)) {
+                            , shortcutFileNamePolicy, preserveShortcutTimestamps)) {
                             
       // Perform the renaming / moving and the corresponding shortcuts updating :
       
       execute(originalFileOrFolder, destinationFileOrFolder, searchFolder, shortcutsTargetUpdater
-            , shortcutFileNamePolicy);
+            , shortcutFileNamePolicy, preserveShortcutTimestamps);
     }
   }
   
   /**
-   * Same as {@link #run(IShortcutsUpdater, ShortcutFileNamePolicy)}, with {@link ShortcutFileNamePolicy#NEVER}.
+   * Same as {@link #run(IShortcutsUpdater, ShortcutFileNamePolicy, boolean)}, with {@link
+   * ShortcutFileNamePolicy#NEVER} and no timestamp preservation.
    *
    * @param shortcutsTargetUpdater The {@link IShortcutsUpdater object} to update the target of shortcuts.
    *
@@ -240,7 +244,7 @@ public class MoveWithShortcuts {
    */
   public void run(@NotNull IShortcutsUpdater shortcutsTargetUpdater) throws UserRequestedTermination, IOException {
   
-    run(shortcutsTargetUpdater, ShortcutFileNamePolicy.NEVER);
+    run(shortcutsTargetUpdater, ShortcutFileNamePolicy.NEVER, false);
   }
   
   /**
@@ -258,6 +262,8 @@ public class MoveWithShortcuts {
    *
    * @param shortcutFileNamePolicy The policy for renaming the shortcut files themselves.<br>
    *
+   * @param preserveShortcutTimestamps Whether to preserve the last-write time of the shortcut files that are updated.
+   *
    * @throws IOException                     If the rename / move operation fails.<br>
    *
    * @throws MissingExternalValueException   If the specified {@code originalPath} does not exist.<br>
@@ -269,7 +275,7 @@ public class MoveWithShortcuts {
    */
   public void run(@NotNull IShortcutsUpdater shortcutsTargetUpdater, @NotNull String argOriginalPath
                 , @NotNull String            argDestinationPath,     @NotNull String argSearchPath
-                , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy)
+                , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy,  boolean preserveShortcutTimestamps)
                 throws IOException, UserRequestedTermination {
                 
     assertWindowsOS();
@@ -288,18 +294,18 @@ public class MoveWithShortcuts {
     final File searchFolder =            resolveSearchFolder(           argSearchPath);
     
     if (askStartConfirmation(originalFileOrFolder, destinationFileOrFolder, searchFolder
-                            , shortcutFileNamePolicy)) {
+                            , shortcutFileNamePolicy, preserveShortcutTimestamps)) {
                             
       // Possibly perform the renaming / moving, and do the corresponding shortcuts updating :
       
       execute(originalFileOrFolder, destinationFileOrFolder, searchFolder, shortcutsTargetUpdater
-            , shortcutFileNamePolicy);
+            , shortcutFileNamePolicy, preserveShortcutTimestamps);
     }
   }
   
   /**
-   * Same as {@link #run(IShortcutsUpdater, String, String, String, ShortcutFileNamePolicy)}, with {@link
-   * ShortcutFileNamePolicy#NEVER}.
+   * Same as {@link #run(IShortcutsUpdater, String, String, String, ShortcutFileNamePolicy, boolean)}, with {@link
+   * ShortcutFileNamePolicy#NEVER} and no timestamp preservation.
    *
    * @param shortcutsTargetUpdater The {@link IShortcutsUpdater object} to update the target and work folders of
    *                               shortcuts.<br>
@@ -325,7 +331,7 @@ public class MoveWithShortcuts {
                 throws IOException, UserRequestedTermination {
                 
     run(shortcutsTargetUpdater, argOriginalPath, argDestinationPath, argSearchPath
-      , ShortcutFileNamePolicy.NEVER);
+      , ShortcutFileNamePolicy.NEVER, false);
   }
   
   /**
@@ -368,14 +374,17 @@ public class MoveWithShortcuts {
    *
    * @param request The validated request.<br>
    *
-   * @param shortcutFileNamePolicy The selected shortcut-file name policy.
+   * @param shortcutFileNamePolicy The selected shortcut-file name policy.<br>
+   *
+   * @param preserveShortcutTimestamps Whether to preserve the last-write time of the shortcut files that are updated.
    *
    * @throws IOException If the rename / move operation fails.<br>
    *
    * @throws UserRequestedTermination If the user interrupts the shortcuts update.
    */
   void runGui(@NotNull IShortcutsUpdater      shortcutsTargetUpdater, @NotNull GuiMoveRequest request
-            , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy) throws IOException, UserRequestedTermination {
+            , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy
+            , boolean                         preserveShortcutTimestamps) throws IOException, UserRequestedTermination {
             
     assertWindowsOS();
     
@@ -386,7 +395,7 @@ public class MoveWithShortcuts {
     execute(request.originalFileOrFolder(), new TwoObjects<>(
                                                                                      request.destinationFileOrFolder()
                                                                     , B(request.mustMove()))
-          , request.searchFolder(), shortcutsTargetUpdater, shortcutFileNamePolicy);
+          , request.searchFolder(), shortcutsTargetUpdater, shortcutFileNamePolicy, preserveShortcutTimestamps);
   }
   
   /**
@@ -397,14 +406,17 @@ public class MoveWithShortcuts {
    *
    * @param args                   The partially parsed command-line arguments.<br>
    *
-   * @param shortcutFileNamePolicy The selected shortcut-file name policy.
+   * @param shortcutFileNamePolicy The selected shortcut-file name policy.<br>
+   *
+   * @param preserveShortcutTimestamps Whether to preserve the last-write time of the shortcut files that are updated.
    *
    * @throws UserRequestedTermination If the user cancels.<br>
    *
    * @throws IOException If the rename / move operation fails.
    */
   public void run(@NotNull IShortcutsUpdater      shortcutsTargetUpdater, @NotNull ParsedArgs args
-                , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy) throws UserRequestedTermination, IOException {
+                , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy
+                , boolean                         preserveShortcutTimestamps) throws UserRequestedTermination, IOException {
                 
     assertWindowsOS();
     
@@ -427,10 +439,12 @@ public class MoveWithShortcuts {
                                 ? new File(this.defaultSearchPath.path())
                                 : askSearchFolderRepeatedly();
                                                                                       
-    if (askStartConfirmation(originalFileOrFolder, destinationFileOrFolder, searchFolder, shortcutFileNamePolicy)) {
-    
+    if (askStartConfirmation(originalFileOrFolder, destinationFileOrFolder, searchFolder, shortcutFileNamePolicy
+                            , preserveShortcutTimestamps)) {
+                            
       execute(originalFileOrFolder, destinationFileOrFolder, searchFolder, shortcutsTargetUpdater
-                                                                         , shortcutFileNamePolicy);
+                                                                         , shortcutFileNamePolicy
+                                                                         , preserveShortcutTimestamps);
     }
   }
   
@@ -551,13 +565,16 @@ public class MoveWithShortcuts {
    * @param shortcutsTargetUpdater  The {@link IShortcutsUpdater shortcuts processor} to use to perform the updates of
    *                                the shortcuts' targets that need it.<br>
    *
-   * @param shortcutFileNamePolicy  The policy for renaming the shortcut files themselves.
+   * @param shortcutFileNamePolicy  The policy for renaming the shortcut files themselves.<br>
+   *
+   * @param preserveShortcutTimestamps Whether to preserve the last-write time of the shortcut files that are updated.
    */
   void execute(@NotNull File                      originalFileOrFolder
              , @NotNull TwoObjects<File, Boolean> destinationFileOrFolder
              , @NotNull File                      searchFolder
              , @NotNull IShortcutsUpdater         shortcutsTargetUpdater
-             , @NotNull ShortcutFileNamePolicy    shortcutFileNamePolicy) throws IOException, UserRequestedTermination {
+             , @NotNull ShortcutFileNamePolicy    shortcutFileNamePolicy
+             , boolean                            preserveShortcutTimestamps) throws IOException, UserRequestedTermination {
              
     assertNoneNull(destinationFileOrFolder, shortcutsTargetUpdater, shortcutFileNamePolicy);
     
@@ -619,7 +636,8 @@ public class MoveWithShortcuts {
         final ShortcutsUpdateOutcome outcome = shortcutsTargetUpdater.updateShortcuts(shortcuts
                                                                           , originalFileOrFolder
                                                                           , destinationFileOrFolder.o1
-                                                                          , shortcutFileNamePolicy);
+                                                                          , shortcutFileNamePolicy
+                                                                          , preserveShortcutTimestamps);
         if (outcome.userInterrupted()) {
         
           throw new UserRequestedTermination("Program terminated upon user's request during shortcuts update.");
@@ -650,13 +668,13 @@ public class MoveWithShortcuts {
   }
   
   /**
-   * Same as {@link #execute(File, TwoObjects, File, IShortcutsUpdater, ShortcutFileNamePolicy)}, with {@link
-   * ShortcutFileNamePolicy#NEVER}.
+   * Same as {@link #execute(File, TwoObjects, File, IShortcutsUpdater, ShortcutFileNamePolicy, boolean)}, with {@link
+   * ShortcutFileNamePolicy#NEVER} and no timestamp preservation.
    *
    * @param originalFileOrFolder    The file or folder to rename / move.<br>
    *
    * @param destinationFileOrFolder The destination, see {@link #execute(File, TwoObjects, File, IShortcutsUpdater,
-   *                                ShortcutFileNamePolicy)}.<br>
+   *                                ShortcutFileNamePolicy, boolean)}.<br>
    *
    * @param searchFolder            The folder under which the shortcuts must be updated.<br>
    *
@@ -668,7 +686,7 @@ public class MoveWithShortcuts {
              , @NotNull IShortcutsUpdater         shortcutsTargetUpdater) throws IOException, UserRequestedTermination {
              
     execute(originalFileOrFolder, destinationFileOrFolder, searchFolder, shortcutsTargetUpdater
-          , ShortcutFileNamePolicy.NEVER);
+          , ShortcutFileNamePolicy.NEVER, false);
   }
   
   /**
@@ -692,14 +710,17 @@ public class MoveWithShortcuts {
    *
    * @param searchFolder            The folder under which to search for the shortcuts to update.<br>
    *
-   * @param shortcutFileNamePolicy  The selected shortcut-file name policy.
+   * @param shortcutFileNamePolicy  The selected shortcut-file name policy.<br>
+   *
+   * @param preserveShortcutTimestamps Whether the shortcut files' last-write time will be preserved.
    *
    * @return Whether the user confirmed that the processing can start.
    */
   private boolean askStartConfirmation(@NotNull File                                        originalFileOrFolder
                                      , @NotNull TwoObjects<@NotNull File, @NotNull Boolean> destinationFileOrFolder
                                      , @NotNull File                                        searchFolder
-                                     , @NotNull ShortcutFileNamePolicy                      shortcutFileNamePolicy) {
+                                     , @NotNull ShortcutFileNamePolicy                      shortcutFileNamePolicy
+                                     , boolean                                              preserveShortcutTimestamps) {
                                      
     assertNoneNull(originalFileOrFolder, destinationFileOrFolder, searchFolder, shortcutFileNamePolicy);
     
@@ -736,6 +757,10 @@ public class MoveWithShortcuts {
                                           ? NL2T + "and renaming the shortcut files whose own names match the old name,"
                                           : EMPTY;
                                           
+    final String msgPreserveTimestamps = preserveShortcutTimestamps
+                                         ? NL2T + "and preserving the shortcut files' last-write time,"
+                                         : EMPTY;
+                                         
     final String msgCancel = renamesShortcutFiles ? "or type " : ", or type ";
     
     boolean confirmed = this.appContext.userIO.in("Press Enter to confirm " + msgDoRenameMove
@@ -745,7 +770,7 @@ public class MoveWithShortcuts {
                                                                + dq(getCanonicalPath(originalFileOrFolder)) + NL2T
                                                           + "to pointing to the new location under"                + NL2T2
                                                                + dq(getCanonicalPath(destinationFileOrFolder.o1))
-                                                               + msgRenameShortcutFiles + NL2T
+                                                               + msgRenameShortcutFiles + msgPreserveTimestamps + NL2T
                                                           + msgCancel + calcCancelCharsPrompt(CANCEL_CHARS)
                                            , EMPTY, CANCEL_CHARS) != null;
     return confirmed;

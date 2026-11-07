@@ -130,6 +130,11 @@ public final class MoveWithShortcutsMain {
    */
   static final String SHORTCUTS_UPDATER_OPTION_NAME = "shortcuts-updater";
   
+  /**
+   * The name of the option that preserves the shortcut files' last-write time.
+   */
+  static final String PRESERVE_SHORTCUT_TIMESTAMPS_OPTION_NAME = "preserve-shortcut-timestamps";
+  
   
   /**
    * Entry point of the MoveWithShortcuts program.
@@ -264,8 +269,11 @@ public final class MoveWithShortcutsMain {
       final Integer verbosity =             args != null &&   args.wasGiven(VERBOSITY_OPTION_NAME)
                                             ? I(     args.getInt(  VERBOSITY_OPTION_NAME)) : null;
                                             
+      final Boolean preserveShortcutTimestamps = args != null && args.wasGiven(PRESERVE_SHORTCUT_TIMESTAMPS_OPTION_NAME)
+                                                 ? B(args.getString(PRESERVE_SHORTCUT_TIMESTAMPS_OPTION_NAME)) : null;
+                                                 
       MoveWithShortcutsGuiMain.start(originalPath, destinationPath, searchPath, defaultSearchPath, updaterKind
-                                   , policy, createContextMenu, verbosity, warning);
+                                   , policy, preserveShortcutTimestamps, createContextMenu, verbosity, warning);
     }
   }
   
@@ -328,6 +336,11 @@ public final class MoveWithShortcutsMain {
                                                                                           SHORTCUT_FILE_NAME_OPTION_NAME))
                                                                              : ShortcutFileNamePolicy.EXACT;
                                                                              
+          final boolean preserveShortcutTimestamps =
+                                args != null && args.wasGiven(PRESERVE_SHORTCUT_TIMESTAMPS_OPTION_NAME)
+                                ? Boolean.parseBoolean(args.getString(PRESERVE_SHORTCUT_TIMESTAMPS_OPTION_NAME))
+                                : ShortcutsUpdaterConfig.readPreserveShortcutTimestamps(ac);
+                                
           writeLogsHeaders(ac.screenLog, ac.userLog, ac.devLog, APP_NAME, APP_DESCR);
           
           installOrUpdateContextMenuIfEnabled(args, ac);
@@ -343,8 +356,9 @@ public final class MoveWithShortcutsMain {
           // -------------------------------------------------------
           
           
-          showStartupMessages(ac, shortcutsTargetUpdater, originalArgs, shortcutFileNamePolicy);
-          
+          showStartupMessages(ac, shortcutsTargetUpdater, originalArgs, shortcutFileNamePolicy
+                            , preserveShortcutTimestamps);
+                            
           final String configuredDefaultSearchPath =
                                 args != null && args.wasGiven(DEFAULT_SEARCH_OPTION_NAME)
                                 ? args.getFile(DEFAULT_SEARCH_OPTION_NAME).getPath()
@@ -368,11 +382,11 @@ public final class MoveWithShortcutsMain {
           
           if (args == null) {
           
-            app.run(shortcutsTargetUpdater, shortcutFileNamePolicy);
+            app.run(shortcutsTargetUpdater, shortcutFileNamePolicy, preserveShortcutTimestamps);
           }
           else {
           
-            app.run(shortcutsTargetUpdater, args, shortcutFileNamePolicy);
+            app.run(shortcutsTargetUpdater, args, shortcutFileNamePolicy, preserveShortcutTimestamps);
           }
         }
         catch (UserRequestedTermination t) {
@@ -524,6 +538,11 @@ public final class MoveWithShortcutsMain {
                                                        + " \" - Shortcut\" part.")
                                                .allowedValues("never", "exact", "descendant")
                                                .defaultValue("exact"))
+                           .addOption(OptionSpec.option(PRESERVE_SHORTCUT_TIMESTAMPS_OPTION_NAME
+                                                       , "Whether to preserve the last-write time of the shortcut files"
+                                                       + " that are updated (default false).")
+                                               .allowedValues("true", "false")
+                                               .defaultValue("false"))
                            .addOption(OptionSpec.option(SHORTCUTS_UPDATER_OPTION_NAME
                                                        , "The shortcuts updater implementation to use. Default: "
                                                        + ShortcutsUpdaterKind.defaultKind().getId() + ".")
@@ -595,11 +614,14 @@ public final class MoveWithShortcutsMain {
    *
    * @param args                   The command line arguments with which this execution has been started.<br>
    *
-   * @param shortcutFileNamePolicy The {@link ShortcutFileNamePolicy} selected for this execution.
+   * @param shortcutFileNamePolicy The {@link ShortcutFileNamePolicy} selected for this execution.<br>
+   *
+   * @param preserveShortcutTimestamps Whether the shortcut files' last-write time will be preserved.
    */
   private static void showStartupMessages(@NotNull AAppContext ac,  @NotNull IShortcutsUpdater shortcutsTargetUpdater
                                         , @NotNull String[]    args
-                                        , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy) {
+                                        , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy
+                                        , boolean              preserveShortcutTimestamps) {
                                         
     ac.outUser(ONE_i, NL +"Starting " + dq(APP_DESCR) + " on " + new Date());
     
@@ -619,6 +641,8 @@ public final class MoveWithShortcutsMain {
     ac.outUser(ONE_i, NL + "Current verbosity (0-" + MAX_VERBOSITY + ") : " + ac.currentVerbosity + " .");
     
     ac.outUser(ONE_i, NL + "Shortcut file name policy : " + shortcutFileNamePolicy + " .");
+    
+    ac.outUser(ONE_i, NL + "Preserve shortcut files' last-write time : " + preserveShortcutTimestamps + " .");
     
     ac.outUser(ONE_i, NL);
   }

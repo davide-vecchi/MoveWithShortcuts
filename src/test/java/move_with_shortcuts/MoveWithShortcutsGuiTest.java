@@ -268,6 +268,38 @@ public class MoveWithShortcutsGuiTest {
   }
   
   /**
+   * Tests that the timestamp-preservation parameter defaults to {@code false}.
+   */
+  @Test
+  void preserveShortcutTimestampsDefaultsToFalse() {
+  
+    Assert.assertFalse(createParams(Map.of(MoveWithShortcutsParams.SHORTCUTS_UPDATER_PARAM_NAME
+                                         , ShortcutsUpdaterKind.defaultKind().getId()))
+                                                .isPreserveShortcutTimestamps());
+  }
+  
+  /**
+   * Tests that the timestamp-preservation parameter reads {@code true}.
+   */
+  @Test
+  void preserveShortcutTimestampsReadsTrue() {
+  
+    Assert.assertTrue(createParams(Map.of(MoveWithShortcutsParams.PRESERVE_SHORTCUT_TIMESTAMPS_PARAM_NAME, "true"))
+                                                .isPreserveShortcutTimestamps());
+  }
+  
+  /**
+   * Tests that the timestamp-preservation parameter rejects an invalid value.
+   */
+  @Test
+  void preserveShortcutTimestampsRejectsInvalidValue() {
+  
+    Assert.expectThrows(InvalidValueException.class
+                      , () -> createParams(Map.of(MoveWithShortcutsParams.PRESERVE_SHORTCUT_TIMESTAMPS_PARAM_NAME
+                                                , "maybe")));
+  }
+  
+  /**
    * Tests the console/GUI mode decision.
    */
   @Test

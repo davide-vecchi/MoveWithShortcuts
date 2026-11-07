@@ -42,7 +42,7 @@ function Write-Normal { Write-Host $args[0] -ForegroundColor White }
 
 
 # MoveWithShortcuts (MWS) version that this script is for
-$MWS_VERSION = "4.0.0-SNAPSHOT"
+$MWS_VERSION = "4.1.0-SNAPSHOT"
 
 # Dependencies required by MoveWithShortcuts (direct + transitive)
 # Format: groupId/artifactId/version
@@ -50,8 +50,8 @@ $DEPS = @(
     "djavalibraries/dapplication/2.4.1",
     "djavalibraries/dutil/2.5.0",
     "djavalibraries/dcommandlinearg/1.0.1",
-    "djavalibraries/dfile/2.6.0",
-    "djavalibraries/dparam/3.0.0",
+    "djavalibraries/dfile/2.7.0-SNAPSHOT",
+    "djavalibraries/dparam/3.0.1-SNAPSHOT",
     "djavalibraries/dlog/2.4.0",
     "djavalibraries/duserinputoutput/2.4.1",
     "javalibraries3rdparty/threadsafenumberformat/2.2.1"

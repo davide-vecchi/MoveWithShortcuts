@@ -210,6 +210,11 @@ final class MoveWithShortcutsGui {
   private final JComboBox<ShortcutFileNamePolicy> shortcutFileNamePolicyCombo;
   
   /**
+   * The checkbox that preserves the updated shortcut files' last-write time.
+   */
+  private final JCheckBox preserveShortcutTimestampsCheckBox;
+  
+  /**
    * The button that starts the operation.
    */
   private final JButton okButton;
@@ -305,6 +310,8 @@ final class MoveWithShortcutsGui {
    *
    * @param shortcutFileNamePolicy The shortcut-file name policy to use initially.<br>
    *
+   * @param preserveShortcutTimestamps Whether to preserve the updated shortcut files' last-write time initially.<br>
+   *
    * @param progressReporter The reporter of the progress of the operation.<br>
    *
    * @param textReporter The reporter of the execution texts of the operation.<br>
@@ -314,11 +321,13 @@ final class MoveWithShortcutsGui {
   static void show(@NotNull AAppContext         appContext,       @NotNull ShortcutsUpdaterKind   updaterKind
                           , String              originalPath,              String                 destinationPath
                           , String              searchPath,       @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy
+                          , boolean             preserveShortcutTimestamps
                  , @NotNull GuiProgressReporter progressReporter, @NotNull GuiTextReporter        textReporter
                           , String              warningMessage) {
-                  
+                          
     new MoveWithShortcutsGui(appContext, updaterKind, originalPath, destinationPath, searchPath
-                           , shortcutFileNamePolicy, progressReporter, textReporter, warningMessage);
+                           , shortcutFileNamePolicy, preserveShortcutTimestamps
+                           , progressReporter, textReporter, warningMessage);
   }
   
   /**
@@ -336,6 +345,8 @@ final class MoveWithShortcutsGui {
    *
    * @param shortcutFileNamePolicy {@link #shortcutFileNamePolicy}.<br>
    *
+   * @param preserveShortcutTimestamps Whether to preserve the updated shortcut files' last-write time initially.<br>
+   *
    * @param progressReporter {@link #progressReporter}.<br>
    *
    * @param textReporter {@link #textReporter}.<br>
@@ -346,6 +357,7 @@ final class MoveWithShortcutsGui {
                                       , String                 originalPath
                                       , String                 destinationPath,     String                searchPath
                              , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy
+                             ,                      boolean    preserveShortcutTimestamps
                              , @NotNull GuiProgressReporter    progressReporter
                              , @NotNull GuiTextReporter        textReporter,        String                warningMessage) {
                              
@@ -437,6 +449,13 @@ final class MoveWithShortcutsGui {
     this.clearStatusAreaCheckBox = new JCheckBox("Clear operation-detail text before each move / rename");
     
     this.clearStatusAreaCheckBox.setToolTipText("Clear the operation-detail text before each move / rename.");
+    
+    this.preserveShortcutTimestampsCheckBox = new JCheckBox("Preserve the shortcut files' last-write time");
+    
+    this.preserveShortcutTimestampsCheckBox.setToolTipText(
+            "Keep each updated shortcut file's \"Date modified\" unchanged (last-write time).");
+            
+    this.preserveShortcutTimestampsCheckBox.setSelected(preserveShortcutTimestamps);
     
     this.saveTextButton = new JButton("Save text...");
     
@@ -752,6 +771,8 @@ final class MoveWithShortcutsGui {
     
     addComboRow(result, gbc, "Shortcut file policy", this.shortcutFileNamePolicyCombo);
     
+    addCheckBoxRow(result, gbc, "Timestamps", this.preserveShortcutTimestampsCheckBox);
+    
     return result;
   }
   
@@ -1047,6 +1068,7 @@ final class MoveWithShortcutsGui {
    */
   private static void addComboRow(@NotNull JPanel panel, @NotNull GridBagConstraints gbc, @NotNull String label
                                 , @NotNull JComboBox<?> combo) {
+                                
     gbc.gridx =   ZERO_i;
     
     gbc.weightx = ZERO_d;
@@ -1064,6 +1086,43 @@ final class MoveWithShortcutsGui {
     gbc.gridwidth = TWO_i;
     
     panel.add(combo, gbc);
+    
+    gbc.gridwidth = ONE_i;
+    
+    gbc.gridy++;
+  }
+  
+  /**
+   * Adds one row with a label and a checkbox to the given panel.
+   *
+   * @param panel The panel to add the row to.<br>
+   *
+   * @param gbc The constraints to use and update.<br>
+   *
+   * @param label The row label.<br>
+   *
+   * @param checkBox The checkbox.
+   */
+  private static void addCheckBoxRow(@NotNull JPanel panel, @NotNull GridBagConstraints gbc, @NotNull String label
+                                   , @NotNull JCheckBox checkBox) {
+                                   
+    gbc.gridx =   ZERO_i;
+    
+    gbc.weightx = ZERO_d;
+    
+    final JLabel labelComponent = new JLabel(label + COLON);
+    
+    labelComponent.setToolTipText(checkBox.getToolTipText());
+    
+    panel.add(labelComponent, gbc);
+    
+    gbc.gridx =     ONE_i;
+    
+    gbc.weightx =   ONE_d;
+    
+    gbc.gridwidth = TWO_i;
+    
+    panel.add(checkBox, gbc);
     
     gbc.gridwidth = ONE_i;
     
@@ -1110,7 +1169,7 @@ final class MoveWithShortcutsGui {
    */
   private void browse(@NotNull PathTextField field,             int selectionMode, @NotNull String title
                              , boolean       showFileTypeFilter) {
-                    
+                             
     final JFileChooser chooser = showFileTypeFilter ? new JFileChooser() : new FolderFileChooser();
     
     chooser.setDialogTitle(title);
@@ -1172,10 +1231,13 @@ final class MoveWithShortcutsGui {
       final ShortcutFileNamePolicy selectedShortcutFileNamePolicy =
                     assertNonNull((ShortcutFileNamePolicy) this.shortcutFileNamePolicyCombo.getSelectedItem());
                     
+      final boolean preserveShortcutTimestamps = this.preserveShortcutTimestampsCheckBox.isSelected();
+      
       final int answer = JOptionPane.showConfirmDialog(this.frame
                                                               , buildConfirmationMessage(request
                                                                                        , selectedUpdaterKind
-                                                                                , selectedShortcutFileNamePolicy)
+                                                                                , selectedShortcutFileNamePolicy
+                                                                                , preserveShortcutTimestamps)
                                                               , "Confirm"
                                                           , JOptionPane.YES_NO_OPTION
                                                          , JOptionPane.QUESTION_MESSAGE);
@@ -1188,7 +1250,7 @@ final class MoveWithShortcutsGui {
           this.statusArea.setToolTipText(null);
         }
         
-        execute(request, selectedUpdaterKind, selectedShortcutFileNamePolicy);
+        execute(request, selectedUpdaterKind, selectedShortcutFileNamePolicy, preserveShortcutTimestamps);
       }
     }
   }
@@ -1200,13 +1262,16 @@ final class MoveWithShortcutsGui {
    *
    * @param updaterKind The selected shortcuts updater implementation.<br>
    *
-   * @param shortcutFileNamePolicy The selected shortcut-file name policy.
+   * @param shortcutFileNamePolicy The selected shortcut-file name policy.<br>
+   *
+   * @param preserveShortcutTimestamps Whether the shortcut files' last-write time will be preserved.
    *
    * @return The message.
    */
   private static String buildConfirmationMessage(@NotNull GuiMoveRequest         request
                                                , @NotNull ShortcutsUpdaterKind   updaterKind
-                                               , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy) {
+                                               , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy
+                                               , boolean                         preserveShortcutTimestamps) {
                                                
     final String operation = request.mustMove()
                              ? "The file or folder will be renamed / moved, and the shortcuts will be updated."
@@ -1219,6 +1284,7 @@ final class MoveWithShortcutsGui {
                  + "Search folder: " + dq(getCanonicalPath(request.searchFolder()))            + NL2
                  + "Updater: "              + updaterKind.getId()                + NL2
                  + "Shortcut file policy: " + shortcutFileNamePolicy.displayName + NL2
+                 + "Preserve timestamps: "  + preserveShortcutTimestamps              + NL2
                  + "Continue?";
   }
   
@@ -1229,11 +1295,14 @@ final class MoveWithShortcutsGui {
    *
    * @param updaterKindToUse            The selected shortcuts updater implementation.<br>
    *
-   * @param shortcutFileNamePolicyToUse The selected shortcut-file name policy.
+   * @param shortcutFileNamePolicyToUse The selected shortcut-file name policy.<br>
+   *
+   * @param preserveShortcutTimestamps Whether to preserve the shortcut files' last-write time.
    */
   private void execute(@NotNull GuiMoveRequest         request
                      , @NotNull ShortcutsUpdaterKind   updaterKindToUse
-                     , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicyToUse) {
+                     , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicyToUse
+                     , boolean                         preserveShortcutTimestamps) {
                      
     setBusy(true);
     
@@ -1258,7 +1327,7 @@ final class MoveWithShortcutsGui {
         
           MoveWithShortcutsGui.this.app.runGui(
                          updaterKindToUse.newUpdater(MoveWithShortcutsGui.this.appContext)
-                                             , request, shortcutFileNamePolicyToUse);
+                                             , request, shortcutFileNamePolicyToUse, preserveShortcutTimestamps);
         }
         catch (UserRequestedTermination t) {
         
@@ -1348,6 +1417,8 @@ final class MoveWithShortcutsGui {
     this.updaterKindCombo.setEnabled(             ! busy);
     
     this.shortcutFileNamePolicyCombo.setEnabled(  ! busy);
+    
+    this.preserveShortcutTimestampsCheckBox.setEnabled(! busy);
     
     this.clearStatusAreaCheckBox.setEnabled(      ! busy);
     

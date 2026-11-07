@@ -25,6 +25,14 @@ CreateContextMenu = true
 Console = false
 
 #
+# PreserveShortcutTimestamps : whether to preserve the last-write time ("Date modified") of the .lnk files that are
+# updated, so tools that sort or sync by timestamp do not see them as modified. Only the last-write time is preserved;
+# the creation and last-access times keep behaving as before.
+# Accepted values : true, false (yes / no are accepted too). Default : false.
+#
+PreserveShortcutTimestamps = false
+
+#
 # DefaultSearchPath : the default folder to scan for shortcuts when -search / -default-search-path is not given.
 # It is used to prefill the GUI search field and as the console prompt default. If absent, the user's home folder is
 # used. A value that is blank, missing, not a folder or invalid falls back to the user's home folder and produces a

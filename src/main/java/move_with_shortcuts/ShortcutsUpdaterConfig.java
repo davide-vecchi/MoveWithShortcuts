@@ -166,6 +166,21 @@ final class ShortcutsUpdaterConfig {
   }
   
   /**
+   * Tells whether the configuration file preserves the shortcut files' last-write time, defaulting to {@code false}
+   * when there is no usable configuration file.
+   *
+   * @param appContext The application context to use for logging and warnings.
+   *
+   * @return Whether the timestamps must be preserved.
+   */
+  static boolean readPreserveShortcutTimestamps(@NotNull AAppContext appContext) {
+  
+    final MoveWithShortcutsParams params = readConfiguredParams(appContext);
+    
+    return params != null && params.isPreserveShortcutTimestamps();
+  }
+  
+  /**
    * Finds the configuration file : next to the running JAR, or in the module resources when running from the IDE.
    *
    * @return The existing configuration file, or {@code null}.

@@ -62,7 +62,7 @@ public final class MoveWithShortcutsGuiMain {
     
     start(originalPath, null, null, null
         , null, ShortcutFileNamePolicy.EXACT, null
-        , null, null);
+        , null, null, null);
   }
   
   /**
@@ -78,6 +78,9 @@ public final class MoveWithShortcutsGuiMain {
    *
    * @param shortcutFileNamePolicy The shortcut-file name policy to use.<br>
    *
+   * @param preserveShortcutTimestampsOverride Whether to preserve the shortcut files' last-write time, or {@code null}
+   *        to use the configuration.<br>
+   *
    * @param createContextMenuOverride Whether to create or update the context-menu integration, or {@code null} to use
    *        the configuration.<br>
    *
@@ -88,6 +91,7 @@ public final class MoveWithShortcutsGuiMain {
   static void start(String                 originalPath,           String               destinationPath
                   , String                 searchPath,             String               defaultSearchPathArg
                   , ShortcutsUpdaterKind   updaterKindOverride,    ShortcutFileNamePolicy shortcutFileNamePolicy
+                  , Boolean                preserveShortcutTimestampsOverride
                   , Boolean                createContextMenuOverride, Number            verbosityOverride
                   , String                 warningMessage) {// NODIR 1305
                   
@@ -145,11 +149,16 @@ public final class MoveWithShortcutsGuiMain {
                                         
       final String searchPrefill = isNotBlank(searchPath) ? searchPath : defaultSearchPath.path();
       
+      final boolean preserveShortcutTimestamps = preserveShortcutTimestampsOverride != null
+                                                 ? preserveShortcutTimestampsOverride.booleanValue()
+                                                 : ShortcutsUpdaterConfig.readPreserveShortcutTimestamps(appContext);
+                                                 
       final String combinedWarning = combineWarnings(warningMessage, defaultSearchPath.warning());
       
       SwingUtilities.invokeLater(() -> MoveWithShortcutsGui.show(appContext,       updaterKind
                                                                       , originalPath,     destinationPath
                                                                       , searchPrefill,    shortcutFileNamePolicy
+                                                                      , preserveShortcutTimestamps
                                                                       , progressReporter, textReporter
                                                                       , combinedWarning));
     }

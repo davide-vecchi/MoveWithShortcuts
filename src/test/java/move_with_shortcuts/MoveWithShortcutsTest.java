@@ -1524,7 +1524,7 @@ public class MoveWithShortcutsTest {
              
     final MoveWithShortcuts app = MoveWithShortcuts.newInstance(this.mockAppContext);
     
-    app.run(this.updatersToTest.get(ZERO_i), args, shortcutFileNamePolicy);
+    app.run(this.updatersToTest.get(ZERO_i), args, shortcutFileNamePolicy, false);
     
     final ArgumentCaptor<String> prompts = ArgumentCaptor.forClass(String.class);
     
@@ -1572,7 +1572,7 @@ public class MoveWithShortcutsTest {
     final MoveWithShortcuts app = MoveWithShortcuts.newInstance(this.mockAppContext);
     
     app.run(this.updatersToTest.get(ZERO_i), original.getPath(), destination.getPath(), searchFolder.getPath()
-          , shortcutFileNamePolicy);
+          , shortcutFileNamePolicy, false);
           
     final ArgumentCaptor<String> prompts = ArgumentCaptor.forClass(String.class);
     
