@@ -67,6 +67,7 @@ import static dutil.number.NumberUtilities.ONE_i;
 import static dutil.number.NumberUtilities.TWO_I;
 import static dutil.number.NumberUtilities.ZERO_i;
 import static dutil.number.NumberUtilities.assertNonNegative;
+import static dutil.string.TextUtilities.DASH_STR;
 import static dutil.string.TextUtilities.NL;
 import static dutil.string.TextUtilities.NL2;
 import static dutil.string.TextUtilities.NLT;
@@ -1218,9 +1219,10 @@ public class MoveWithShortcutsTest {
     ShellLink.createLink(getCanonicalPath(oldFile)).saveTo(getCanonicalPath(shortcut));
     
     final ParsedArgs args = newMixedArgsSpec()
-            .parsePartial(new String[] {"-from", oldFile.getPath(), "-to", newFile.getPath()
-                                      , "-search", searchFolder.getPath()
-                                      , "-shortcut-file-name", "exact"});
+            .parsePartial(new String[] {DASH_STR + MoveWithShortcutsMain.FROM_OPTION_NAME, oldFile.getPath()
+                                      , DASH_STR + MoveWithShortcutsMain.TO_OPTION_NAME, newFile.getPath()
+                                      , DASH_STR + MoveWithShortcutsMain.SEARCH_OPTION_NAME, searchFolder.getPath()
+                                      , DASH_STR + MoveWithShortcutsMain.SHORTCUT_FILE_NAME_OPTION_NAME, "exact"});
                                       
     final List<String> prompts = runMixedAndCaptureInputPrompts(args, ShortcutFileNamePolicy.EXACT
             , EMPTY, EMPTY);
@@ -1245,8 +1247,9 @@ public class MoveWithShortcutsTest {
     final File searchFolder = Files.createTempDirectory(this.tempDir, "mixedSearch_").toFile();
     
     final ParsedArgs args = newMixedArgsSpec()
-            .parsePartial(new String[] {"-shortcut-file-name", "exact"});
-            
+            .parsePartial(new String[] {DASH_STR + MoveWithShortcutsMain.SHORTCUT_FILE_NAME_OPTION_NAME
+                                      , "exact"});
+                                      
     final List<String> prompts = runMixedAndCaptureInputPrompts(args, ShortcutFileNamePolicy.EXACT
             , sourceFile.getPath(), destinationFile.getPath(), searchFolder.getPath(), EMPTY, EMPTY);
             
@@ -1269,7 +1272,7 @@ public class MoveWithShortcutsTest {
     final File searchFolder = Files.createTempDirectory(this.tempDir, "mixedFromSearch_").toFile();
     
     final ParsedArgs args = newMixedArgsSpec()
-            .parsePartial(new String[] {"-from", sourceFile.getPath()});
+            .parsePartial(new String[] {DASH_STR + MoveWithShortcutsMain.FROM_OPTION_NAME, sourceFile.getPath()});
             
     final List<String> prompts = runMixedAndCaptureInputPrompts(args, ShortcutFileNamePolicy.NEVER
             , destinationFile.getPath(), searchFolder.getPath(), EMPTY, EMPTY);
@@ -1291,8 +1294,9 @@ public class MoveWithShortcutsTest {
     final File searchFolder = Files.createTempDirectory(this.tempDir, "mixedAllSearch_").toFile();
     
     final ParsedArgs args = newMixedArgsSpec()
-            .parsePartial(new String[] {"-from", sourceFile.getPath(), "-to", destinationFile.getPath()
-                                      , "-search", searchFolder.getPath()});
+            .parsePartial(new String[] {DASH_STR + MoveWithShortcutsMain.FROM_OPTION_NAME, sourceFile.getPath()
+                                      , DASH_STR + MoveWithShortcutsMain.TO_OPTION_NAME, destinationFile.getPath()
+                                      , DASH_STR + MoveWithShortcutsMain.SEARCH_OPTION_NAME, searchFolder.getPath()});
                                       
     final List<String> prompts = runMixedAndCaptureInputPrompts(args, ShortcutFileNamePolicy.NEVER
             , EMPTY, EMPTY);
@@ -1314,8 +1318,9 @@ public class MoveWithShortcutsTest {
     final File searchFolder = Files.createTempDirectory(this.tempDir, "mixedRepeatSearch_").toFile();
     
     final ParsedArgs args = newMixedArgsSpec()
-            .parsePartial(new String[] {"-shortcut-file-name", "exact"});
-            
+            .parsePartial(new String[] {DASH_STR + MoveWithShortcutsMain.SHORTCUT_FILE_NAME_OPTION_NAME
+                                      , "exact"});
+                                      
     final ArgumentCaptor<String> warnings = ArgumentCaptor.forClass(String.class);
     
     final List<String> prompts = runMixedAndCaptureInputPrompts(args, ShortcutFileNamePolicy.EXACT
@@ -1468,8 +1473,9 @@ public class MoveWithShortcutsTest {
     Assert.assertEquals(ShortcutsUpdaterConfig.readConfiguredUpdaterId(this.mockAppContext), "ps-scripts-multi");
     
     final ParsedArgs args = newMixedArgsSpec()
-            .parsePartial(new String[] {"-shortcuts-updater", "ps-scripts-multi"});
-            
+            .parsePartial(new String[] {DASH_STR + MoveWithShortcutsMain.SHORTCUTS_UPDATER_OPTION_NAME
+                                      , "ps-scripts-multi"});
+                                      
     Assert.assertEquals(MoveWithShortcutsMain.selectShortcutsUpdater(args, this.mockAppContext)
                       , ShortcutsUpdaterKind.PS_SCRIPTS_MULTI);
                       
@@ -1494,10 +1500,12 @@ public class MoveWithShortcutsTest {
                                                 .fileOrFolderPath())
                            .addOption(OptionSpec.option(MoveWithShortcutsMain.SHORTCUTS_UPDATER_OPTION_NAME, "updater")
                                                 .allowedValues("ps-scripts-multi"))
-                           .addOption(OptionSpec.option("verbosity", "verbosity")
+                           .addOption(OptionSpec.option(MoveWithShortcutsMain.VERBOSITY_OPTION_NAME
+                                                      , "verbosity")
                                                 .intRange(ZERO_i, MAX_VERBOSITY)
                                                 .defaultValue(S(MAX_VERBOSITY)))
-                           .addOption(OptionSpec.option("shortcut-file-name", "policy")
+                           .addOption(OptionSpec.option(MoveWithShortcutsMain.SHORTCUT_FILE_NAME_OPTION_NAME
+                                                      , "policy")
                                                 .allowedValues("never", "exact", "descendant")
                                                 .defaultValue("exact"));
   }

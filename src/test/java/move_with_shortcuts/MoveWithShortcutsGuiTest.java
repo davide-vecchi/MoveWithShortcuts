@@ -20,6 +20,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
+import static dutil.string.TextUtilities.DASH_STR;
 import static dutil.string.TextUtilities.NL;
 import static dutil.string.TextUtilities.NL2;
 
@@ -322,15 +323,17 @@ public class MoveWithShortcutsGuiTest {
   
     final String usage = MoveWithShortcutsMain.getUsageText();
     
-    Assert.assertTrue(usage.contains("-console"));
+    Assert.assertTrue(usage.contains(DASH_STR + MoveWithShortcutsMain.CONSOLE_OPTION_NAME));
     
-    Assert.assertTrue(usage.contains("-gui"));
+    Assert.assertTrue(usage.contains(DASH_STR + MoveWithShortcutsMain.GUI_OPTION_NAME));
     
+    // The "-help" reserved option has no accessible constant here : DCommandLineSpec.HELP_OPTION_NAME is
+    // package-private in dcommandlinearg (see 1401).
     Assert.assertTrue(usage.contains("-help"));
     
-    Assert.assertTrue(usage.contains("-from"));
+    Assert.assertTrue(usage.contains(DASH_STR + MoveWithShortcutsMain.FROM_OPTION_NAME));
     
-    Assert.assertTrue(usage.contains("-default-search-path"));
+    Assert.assertTrue(usage.contains(DASH_STR + MoveWithShortcutsMain.DEFAULT_SEARCH_OPTION_NAME));
   }
   
   /**
