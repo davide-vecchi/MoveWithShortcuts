@@ -138,6 +138,9 @@ final class PathTextField extends JTextField {
     
     final Action deleteAction = new AbstractAction("Delete") {
     
+      @Serial
+      private static final long serialVersionUID = -1045349533151480179L;
+      
       /**
        * Deletes the selected text.
        *
