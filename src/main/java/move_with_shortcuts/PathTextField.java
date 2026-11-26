@@ -275,7 +275,7 @@ final class PathTextField extends JTextField {
      *
      * @param dtde The drag event.
      */
-    private void acceptOrReject(@NotNull DropTargetDragEvent dtde) {
+    private static void acceptOrReject(@NotNull DropTargetDragEvent dtde) {
     
       if (dtde.isDataFlavorSupported(DataFlavor.javaFileListFlavor)) {
       
@@ -287,4 +287,5 @@ final class PathTextField extends JTextField {
       }
     }
   }
+  
 }
