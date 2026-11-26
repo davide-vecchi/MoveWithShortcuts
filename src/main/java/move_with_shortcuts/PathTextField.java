@@ -216,7 +216,7 @@ final class PathTextField extends JTextField {
      * @param dtde The drop event.
      */
     @Override
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "DataFlowIssue"})
     public void drop(@NotNull DropTargetDropEvent dtde) {
     
       if (! dtde.isDataFlavorSupported(DataFlavor.javaFileListFlavor)) {
