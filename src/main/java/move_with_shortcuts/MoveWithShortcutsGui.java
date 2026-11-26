@@ -325,23 +325,18 @@ final class MoveWithShortcutsGui {
                  , @NotNull GuiProgressReporter progressReporter, @NotNull GuiTextReporter        textReporter
                           , String              warningMessage) {
                           
-    new MoveWithShortcutsGui(appContext, updaterKind, originalPath, destinationPath, searchPath
-                           , shortcutFileNamePolicy, preserveShortcutTimestamps
-                           , progressReporter, textReporter, warningMessage);
+    final MoveWithShortcutsGui result = new MoveWithShortcutsGui(appContext, updaterKind, shortcutFileNamePolicy
+                           , preserveShortcutTimestamps, progressReporter, textReporter);
+                           
+    result.init(originalPath, destinationPath, searchPath, warningMessage);
   }
   
   /**
-   * Private constructor. Builds and shows the dialog.
+   * Private constructor. Initialises the fields; {@link #init} then wires the reporters and builds the dialog.
    *
    * @param appContext {@link #appContext}.<br>
    *
    * @param updaterKind {@link #updaterKind}.<br>
-   *
-   * @param originalPath The original path to prefill, or {@code null}.<br>
-   *
-   * @param destinationPath The destination path to prefill, or {@code null}.<br>
-   *
-   * @param searchPath The search folder to prefill, or {@code null}.<br>
    *
    * @param shortcutFileNamePolicy {@link #shortcutFileNamePolicy}.<br>
    *
@@ -349,17 +344,13 @@ final class MoveWithShortcutsGui {
    *
    * @param progressReporter {@link #progressReporter}.<br>
    *
-   * @param textReporter {@link #textReporter}.<br>
-   *
-   * @param warningMessage A message to show in the operation-detail area, or {@code null}.
+   * @param textReporter {@link #textReporter}.
    */
   private MoveWithShortcutsGui(@NotNull AAppContext            appContext, @NotNull ShortcutsUpdaterKind  updaterKind
-                                      , String                 originalPath
-                                      , String                 destinationPath,     String                searchPath
                              , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy
                              ,                      boolean    preserveShortcutTimestamps
                              , @NotNull GuiProgressReporter    progressReporter
-                             , @NotNull GuiTextReporter        textReporter,        String                warningMessage) {
+                             , @NotNull GuiTextReporter        textReporter) {
                              
     this.appContext = assertNonNull(appContext);
     
@@ -505,9 +496,25 @@ final class MoveWithShortcutsGui {
     
     this.progressReporter = assertNonNull(progressReporter);
     
-    this.progressReporter.setListener(this::onProgress);
-    
     this.textReporter = assertNonNull(textReporter);
+  }
+  
+  
+  /**
+   * Wires the reporters, prefills the fields and builds and shows the dialog. Called once the object is fully
+   * constructed, so that construction itself never lets {@code this} escape.
+   *
+   * @param originalPath The original path to prefill, or {@code null}.<br>
+   *
+   * @param destinationPath The destination path to prefill, or {@code null}.<br>
+   *
+   * @param searchPath The search folder to prefill, or {@code null}.<br>
+   *
+   * @param warningMessage A message to show in the operation-detail area, or {@code null}.
+   */
+  private void init(String originalPath, String destinationPath, String searchPath, String warningMessage) {
+  
+    this.progressReporter.setListener(this::onProgress);
     
     this.textReporter.setListener(this::onTextUpdate);
     
@@ -539,7 +546,7 @@ final class MoveWithShortcutsGui {
       }
     }
     catch (IOException e) {
-      
+    
       assertNull(result);
     }
     return result;
@@ -565,7 +572,7 @@ final class MoveWithShortcutsGui {
       result = new ImageIcon(scaled);
     }
     else {
-      
+    
       result = null;
     }
     return result;
@@ -591,7 +598,7 @@ final class MoveWithShortcutsGui {
       result = new ImageIcon(scaled);
     }
     else {
-      
+    
       result = icon;
     }
     return result;
@@ -679,7 +686,7 @@ final class MoveWithShortcutsGui {
                               e -> cancel()
                                        , KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, ZERO_i)
                                        , JComponent.WHEN_IN_FOCUSED_WINDOW);
-                                                 
+                                       
     this.frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
     
     this.frame.addWindowListener(new WindowAdapter() {

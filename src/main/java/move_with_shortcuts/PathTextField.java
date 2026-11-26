@@ -64,17 +64,19 @@ final class PathTextField extends JTextField {
    */
   static PathTextField newInstance() {
   
-    return new PathTextField();
+    final PathTextField result = new PathTextField();
+    
+    result.installDropTarget();
+    
+    return result;
   }
   
   /**
-   * Private constructor. Installs the drop target.
+   * Private constructor.
    */
   private PathTextField() {
   
     super();
-    
-    new DropTarget(this, DnDConstants.ACTION_COPY, new PathDropTargetListener(), true);
     
     installContextMenu();
     
@@ -88,14 +90,32 @@ final class PathTextField extends JTextField {
       @Override
       public void focusGained(FocusEvent e) {
       
-        if (selectAllOnNextFocus) {
-        
-          selectAll();
-          
-          selectAllOnNextFocus = false;
-        }
+        selectAllTextOnFocusGain();
       }
     });
+  }
+  
+  
+  /**
+   * Installs the drop target that accepts the paths dragged onto this field.
+   */
+  private void installDropTarget() {
+  
+    new DropTarget(this, DnDConstants.ACTION_COPY, new PathDropTargetListener(), true);
+  }
+  
+  
+  /**
+   * Selects all the text when the next focus gain arrives, while the field still asks for it.
+   */
+  private void selectAllTextOnFocusGain() {
+  
+    if (this.selectAllOnNextFocus) {
+    
+      selectAll();
+      
+      this.selectAllOnNextFocus = false;
+    }
   }
   
   
