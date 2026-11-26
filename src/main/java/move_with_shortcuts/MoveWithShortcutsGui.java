@@ -10,6 +10,7 @@ import dutil.exception.UserRequestedTermination;
 import dutil.system.OSUtilities;
 import dutil.value_holder.ObjectAndDescr;
 import jakarta.validation.constraints.NotNull;
+
 import javax.imageio.ImageIO;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
@@ -63,6 +64,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Serial;
+import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
@@ -72,6 +74,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
+
 import static dfile.file.FileUtilities.getCanonicalPath;
 import static dutil.exception.ExceptionUtilities.getFullDescriptionWithRootCause;
 import static dutil.number.NumberUtilities.HUNDRED_i;
@@ -99,7 +102,7 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 /**
  * The Swing dialog of MWS, shown when the program is started from the Windows Explorer context menu or standalone.
  */
-final class MoveWithShortcutsGui {
+final class MoveWithShortcutsGui implements Serializable {
 
 
   /**
@@ -684,7 +687,7 @@ final class MoveWithShortcutsGui {
     
     this.frame.getRootPane().registerKeyboardAction(
                               e -> cancel()
-                                       , KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, ZERO_i)
+                                       , KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0)
                                        , JComponent.WHEN_IN_FOCUSED_WINDOW);
                                        
     this.frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
@@ -940,7 +943,7 @@ final class MoveWithShortcutsGui {
    */
   private void bindStatusAreaEnter() {
   
-    this.statusArea.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, ZERO_i)
+    this.statusArea.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0)
                                                            , "performOkIfEnabled");
                                                            
     final AbstractAction action = new AbstractAction() {
