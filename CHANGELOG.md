@@ -7,6 +7,14 @@
 
 ### Changed
 
+- Update the `dutil` dependency to its latest version.
+
+- Update the `duserinputoutput` dependency to its latest version.
+
+- Update the `dcommandlinearg` dependency to its latest version.
+
+- Update the `dapplication` dependency to its latest version.
+
 - Update the `dfile` dependency to its latest version.
 
 - Update the `dparam` dependency to its latest version.
