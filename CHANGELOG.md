@@ -7,6 +7,10 @@
 
 ### Changed
 
+- Update the `threadsafenumberformat` dependency to its latest version.
+
+- Update the `dlog` dependency to its latest version.
+
 - Update the `dutil` dependency to its latest version.
 
 - Update the `duserinputoutput` dependency to its latest version.
