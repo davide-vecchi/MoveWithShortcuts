@@ -623,10 +623,11 @@ public final class MoveWithShortcutsMain {
    *
    * @param preserveShortcutTimestamps Whether the shortcut files' last-write time will be preserved.
    */
-  private static void showStartupMessages(@NotNull AAppContext ac,  @NotNull IShortcutsUpdater shortcutsTargetUpdater
-                                        , @NotNull String[]    args
+  private static void showStartupMessages(@NotNull AAppContext            ac
+                                       ,  @NotNull IShortcutsUpdater      shortcutsTargetUpdater
+                                        , @NotNull String[]               args
                                         , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy
-                                        , boolean              preserveShortcutTimestamps) {
+                                        ,          boolean                preserveShortcutTimestamps) {
                                         
     ac.outUser(ONE_i, NL +"Starting " + dq(APP_DESCR) + " on " + new Date());
     
