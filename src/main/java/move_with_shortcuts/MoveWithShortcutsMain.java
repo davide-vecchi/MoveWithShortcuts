@@ -520,13 +520,18 @@ public final class MoveWithShortcutsMain {
                                                        + TO_OPTION_NAME + " must exist, the other must"
                                                        + " not."))
                            .addOption(OptionSpec.option(SEARCH_OPTION_NAME
-                                                       , "The folder to scan for " + WIN_SHORTCUT_EXTENSION + " shortcuts to update.")
+                                                       , "The folder to scan for " + WIN_SHORTCUT_EXTENSION
+                                                       + " shortcuts to update. When omitted, the console uses the"
+                                                       + " default search folder if it is usable, and asks only when"
+                                                       + " no usable default is configured.")
                                                .existingFolder())
                            .addOption(OptionSpec.option(DEFAULT_SEARCH_OPTION_NAME
                                                        , "The default folder to scan for " + WIN_SHORTCUT_EXTENSION
                                                        + " shortcuts when -" + SEARCH_OPTION_NAME + " is not given; it"
-                                                       + " is used to prefill the GUI search field and as the console"
-                                                       + " prompt default. If absent, the user's home folder is used."
+                                                       + " is used to prefill the GUI search field, as the console"
+                                                       + " search folder (without asking) and as the console"
+                                                       + " prompt default when it is not usable. If absent, the"
+                                                       + " user's home folder is used."
                                                        + " An unusable value falls back to the user's home folder"
                                                        + " with a startup warning.")
                                                .fileOrFolderPath())

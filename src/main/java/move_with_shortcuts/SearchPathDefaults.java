@@ -26,9 +26,12 @@ final class SearchPathDefaults {
    *
    * @param path The resolved folder path.<br>
    *
-   * @param warning A warning when the configured value was unusable, or {@code null}.
+   * @param warning A warning when the configured value was unusable, or {@code null}.<br>
+   *
+   * @param usable Whether a configured value was present and resolved to an existing folder, so that it can be used as
+   *               the search folder without asking.
    */
-  record Resolution(@NotNull String path, String warning) {}
+  record Resolution(@NotNull String path, String warning, boolean usable) {}
   
   
   /**
@@ -44,7 +47,7 @@ final class SearchPathDefaults {
    *
    * @param sourceDescr The description of the source of the value.
    *
-   * @return The resolved default and an optional warning.
+   * @return The resolved default, an optional warning, and whether it can be used without asking.
    */
   static Resolution resolveDefaultSearchPath(String configuredPath, @NotNull String sourceDescr) {
   
@@ -54,12 +57,12 @@ final class SearchPathDefaults {
     
     if (configuredPath == null) {
     
-      result = new Resolution(userHome, null);
+      result = new Resolution(userHome, null, false);
     }
     else if (configuredPath.isBlank()) {
     
       result = new Resolution(userHome, "The " + sourceDescr + " is blank; using " + dq(userHome)
-                                    + " as the default search folder.");
+                                    + " as the default search folder.", false);
     }
     else {
     
@@ -71,20 +74,20 @@ final class SearchPathDefaults {
         
         if (configuredFile.isDirectory()) {
         
-          result = new Resolution(canonicalPath, null);
+          result = new Resolution(canonicalPath, null, true);
         }
         else {
         
           result = new Resolution(userHome, "The " + sourceDescr + " " + dq(canonicalPath)
                                         + " is not an existing folder; using " + dq(userHome)
-                                        + " as the default search folder.");
+                                        + " as the default search folder.", false);
         }
       }
       catch (RuntimeException e) {
       
         result = new Resolution(userHome, "The " + sourceDescr + " " + dq(configuredPath)
                                       + " is not a valid path (" + e.getLocalizedMessage() + "); using "
-                                      + dq(userHome) + " as the default search folder.");
+                                      + dq(userHome) + " as the default search folder.", false);
       }
     }
     return result;

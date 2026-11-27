@@ -139,10 +139,12 @@ public class MoveWithShortcuts {
   private final @NotNull AAppContext appContext;
   
   /**
-   * The default search folder resolution to use when the console prompts for the search folder.
+   * The default search folder resolution to use when the console prompts for the search folder; when it is
+   * {@link SearchPathDefaults.Resolution#usable() usable} it is also used as the search folder when -search is not
+   * given.
    */
   private SearchPathDefaults.Resolution defaultSearchPath =
-                                    new SearchPathDefaults.Resolution(System.getProperty("user.home"), null);
+                                    new SearchPathDefaults.Resolution(System.getProperty("user.home"), null, false);
                                     
                                     
   /**
@@ -433,11 +435,7 @@ public class MoveWithShortcuts {
                                                                    , originalFileOrFolder)
                                                             : askDestinationFileOrFolderRepeatedly(originalFileOrFolder);
                                                             
-    final File searchFolder = args.wasGiven(MoveWithShortcutsMain.SEARCH_OPTION_NAME)
-                              ? resolveSearchFolder(args.getFile(MoveWithShortcutsMain.SEARCH_OPTION_NAME).getPath())
-                              : args.wasGiven(MoveWithShortcutsMain.DEFAULT_SEARCH_OPTION_NAME)
-                                ? new File(this.defaultSearchPath.path())
-                                : askSearchFolderRepeatedly();
+    final File searchFolder = resolveSearchFolderFromArgs(args);
                                                                                       
     if (askStartConfirmation(originalFileOrFolder, destinationFileOrFolder, searchFolder, shortcutFileNamePolicy
                             , preserveShortcutTimestamps)) {
@@ -448,6 +446,36 @@ public class MoveWithShortcuts {
     }
   }
   
+  
+  /**
+   * Resolves the folder to scan for shortcuts: the -search value when given, otherwise the default search folder when
+   * -default-search-path was given or the configured default is usable, otherwise asks the user.
+   *
+   * @param args The parsed command-line arguments.
+   *
+   * @return The folder to scan.
+   *
+   * @throws UserRequestedTermination If the user cancels the question.
+   */
+  private @NotNull File resolveSearchFolderFromArgs(@NotNull ParsedArgs args) throws UserRequestedTermination {
+  
+    if (args.wasGiven(MoveWithShortcutsMain.SEARCH_OPTION_NAME)) {
+    
+      return resolveSearchFolder(args.getFile(MoveWithShortcutsMain.SEARCH_OPTION_NAME).getPath());
+    }
+    if (args.wasGiven(MoveWithShortcutsMain.DEFAULT_SEARCH_OPTION_NAME) || this.defaultSearchPath.usable()) {
+    
+      final String path = this.defaultSearchPath.path();
+      
+      this.appContext.outUser(NL + "Search folder: " + dq(path) + " (the default search folder; no -"
+                                     + MoveWithShortcutsMain.SEARCH_OPTION_NAME + " was given).");
+                                     
+      return new File(path);
+    }
+    return askSearchFolderRepeatedly();
+  }
+  
+  
   /**
    * Asks for the original path, repeating the question when the entered value is invalid.
    *
@@ -456,7 +484,7 @@ public class MoveWithShortcuts {
    * @throws UserRequestedTermination If the user cancels.
    */
   private @NotNull File askOriginalPathRepeatedly() throws UserRequestedTermination {
-  
+    
     File result = null;
     
     boolean done = false;

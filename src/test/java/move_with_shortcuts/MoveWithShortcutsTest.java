@@ -1236,6 +1236,51 @@ public class MoveWithShortcutsTest {
     Assert.assertEquals(new ShellLink(renamedShortcut).resolveTarget(), getCanonicalPath(newFile));
   }
   
+  /**
+   * Tests that a usable configured default search folder is used without asking for the folder to scan.
+   *
+   * @throws Throwable If anything fails.
+   */
+  @Test
+  void usableDefaultSearchFolderIsUsedWithoutAsking() throws Throwable {
+  
+    final Path base = newTempSubfolder(true);
+    
+    final Path oldParent = Files.createDirectory(base.resolve("old"));
+    
+    final File oldFile = oldParent.resolve("Old file.txt").toFile();
+    
+    final Path newParent = Files.createDirectory(base.resolve("new"));
+    
+    final File newFile = Files.createFile(newParent.resolve("New file.txt")).toFile();
+    
+    final File searchFolder = Files.createDirectory(base.resolve("search")).toFile();
+    
+    final File shortcut = new File(searchFolder, "Old file.txt" + WIN_SHORTCUT_EXTENSION);
+    
+    ShellLink.createLink(getCanonicalPath(oldFile)).saveTo(getCanonicalPath(shortcut));
+    
+    final ParsedArgs args = newMixedArgsSpec()
+            .parsePartial(new String[] {DASH_STR + MoveWithShortcutsMain.FROM_OPTION_NAME, oldFile.getPath()
+                                      , DASH_STR + MoveWithShortcutsMain.TO_OPTION_NAME, newFile.getPath()
+                                      , DASH_STR + MoveWithShortcutsMain.SHORTCUT_FILE_NAME_OPTION_NAME, "exact"});
+                                      
+    final MoveWithShortcuts app = MoveWithShortcuts.newInstance(this.mockAppContext);
+    
+    app.setDefaultSearchPath(new SearchPathDefaults.Resolution(searchFolder.getPath(), null, true));
+    
+    final List<String> prompts = runMixedAndCaptureInputPrompts(app, args, ShortcutFileNamePolicy.EXACT
+            , EMPTY, EMPTY);
+            
+    Assert.assertEquals(countContaining(prompts, "folder to scan"), 0);
+    
+    final File renamedShortcut = new File(searchFolder, "New file.txt" + WIN_SHORTCUT_EXTENSION);
+    
+    Assert.assertTrue(renamedShortcut.exists(), "The shortcut in the default search folder should have been renamed.");
+    
+    Assert.assertEquals(new ShellLink(renamedShortcut).resolveTarget(), getCanonicalPath(newFile));
+  }
+  
   @Test
   void mixedRunPromptsOnlyMissingRequiredOptions() throws Throwable {
   
@@ -1525,13 +1570,34 @@ public class MoveWithShortcutsTest {
                                                     , ShortcutFileNamePolicy shortcutFileNamePolicy
                                                     , String... answers) throws Throwable {
                                                     
+    return runMixedAndCaptureInputPrompts(MoveWithShortcuts.newInstance(this.mockAppContext), args
+                                        , shortcutFileNamePolicy, answers);
+  }
+  
+  /**
+   * Runs the mixed-mode path with the given app instance and answers, and returns all the input prompts.
+   *
+   * @param app The app instance, already configured.<br>
+   *
+   * @param args The partially parsed arguments.<br>
+   *
+   * @param shortcutFileNamePolicy The shortcut-file name policy.<br>
+   *
+   * @param answers The answers to give to the input prompts.
+   *
+   * @return The prompts asked.
+   *
+   * @throws Throwable If anything fails.
+   */
+  private List<String> runMixedAndCaptureInputPrompts(MoveWithShortcuts app, ParsedArgs args
+                                                    , ShortcutFileNamePolicy shortcutFileNamePolicy
+                                                    , String... answers) throws Throwable {
+                                                    
     clearInvocations(this.mockUserIO);
     
     lenient().when(this.mockUserIO.in(anyString(), anyString(), anyString()))
              .thenReturn(answers[ZERO_i], Arrays.copyOfRange(answers, ONE_i, answers.length));
              
-    final MoveWithShortcuts app = MoveWithShortcuts.newInstance(this.mockAppContext);
-    
     app.run(this.updatersToTest.get(ZERO_i), args, shortcutFileNamePolicy, false);
     
     final ArgumentCaptor<String> prompts = ArgumentCaptor.forClass(String.class);

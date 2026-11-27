@@ -68,6 +68,8 @@ public class SearchPathDefaultsTest {
     Assert.assertEquals(resolution.path(), getProperty("user.home"));
     
     Assert.assertNull(resolution.warning());
+    
+    Assert.assertFalse(resolution.usable());
   }
   
   /**
@@ -81,6 +83,8 @@ public class SearchPathDefaultsTest {
     Assert.assertEquals(resolution.path(), getProperty("user.home"));
     
     Assert.assertNotNull(resolution.warning());
+    
+    Assert.assertFalse(resolution.usable());
   }
   
   /**
@@ -99,6 +103,8 @@ public class SearchPathDefaultsTest {
     Assert.assertEquals(resolution.path(), getCanonicalPath(folder.toFile()));
     
     Assert.assertNull(resolution.warning());
+    
+    Assert.assertTrue(resolution.usable());
   }
   
   /**
@@ -115,6 +121,8 @@ public class SearchPathDefaultsTest {
     Assert.assertEquals(resolution.path(), getProperty("user.home"));
     
     Assert.assertNotNull(resolution.warning());
+    
+    Assert.assertFalse(resolution.usable());
   }
   
   /**
@@ -133,6 +141,8 @@ public class SearchPathDefaultsTest {
     Assert.assertEquals(resolution.path(), getProperty("user.home"));
     
     Assert.assertNotNull(resolution.warning());
+    
+    Assert.assertFalse(resolution.usable());
   }
   
   /**
@@ -147,5 +157,7 @@ public class SearchPathDefaultsTest {
     Assert.assertEquals(resolution.path(), getCanonicalPath(new File(".")));
     
     Assert.assertNull(resolution.warning());
+    
+    Assert.assertTrue(resolution.usable());
   }
 }

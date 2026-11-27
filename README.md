@@ -46,8 +46,9 @@ The GUI also lets you choose the shortcuts updater implementation and the shortc
 description.
 
 The console flow can be started with `-console` and no other arguments, in which case it prompts for the needed values.
-When started with some named options, only the missing required options (`-from`, `-to`, `-search`) are asked for;
-optional options use their defaults.
+When started with some named options, only the missing values are asked for: `-from` and `-to`, plus `-search` only
+when no usable default search folder is configured (see `-default-search-path`); optional options use their defaults.
+When the search folder comes from the default, the console says so on a `Search folder: ...` line before starting.
 
 The command-line format is :
 
@@ -55,7 +56,8 @@ The command-line format is :
 MoveWithShortcuts [-console | -gui] [-from <file or folder path>] [-to <new path>] [-search <folder path>] [-verbosity <0-2>] [-shortcut-file-name <never|exact|descendant>] [-shortcuts-updater <id>] [-create-context-menu <true|false>] [-help]
 ```
 
-In console mode `-from`, `-to` and `-search` are required unless prompted ; in GUI mode they are optional prefills.
+In console mode `-from` and `-to` are required unless prompted, and `-search` falls back to the configured default
+search folder (asking only when that is absent or unusable) ; in GUI mode they are optional prefills.
 If a value cannot be used in GUI mode, the GUI still opens without that prefill and shows the parse error in the
 operation-detail area. `-help` prints the console usage text.
 
