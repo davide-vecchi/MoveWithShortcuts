@@ -9,6 +9,10 @@
 # -search, -verbosity, -help), and -console is added unless it is already
 # present, because this is the console launcher.
 #
+# The script's own parameter (-WorkDir) is case-insensitive, like every
+# PowerShell parameter; the options forwarded to the JAR follow the JAR's
+# own parsing.
+#
 
 param(
     [string]$WorkDir
