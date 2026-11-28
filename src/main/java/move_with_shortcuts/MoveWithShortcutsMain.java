@@ -73,7 +73,32 @@ public final class MoveWithShortcutsMain {
   /**
    * The description of this program. Description, not a Short name (see #APP_NAME).
    */
-  public static final String APP_DESCR = APP_NAME + " - Renames / moves a file or folder and updates all " + WIN_SHORTCUT_EXTENSION + " shortcuts accordingly.";
+  public static final String APP_DESCR = buildAppDescr();
+  
+  /**
+   * Builds {@link #APP_DESCR}, appending the module's version when it can be determined.
+   *
+   * @return The description, with the version when available.
+   */
+  private static String buildAppDescr() {
+  
+    String versionSuffix;
+    
+    try {
+    
+      final ObjectAndDescr<String> version = AAppContext.getVersion(MoveWithShortcutsMain.class);
+      
+      versionSuffix = version.object != null ? " v. " + version.object : EMPTY;
+    }
+    catch (RuntimeException e) {
+    
+      // : The version is decorative: a failure to read it must not abort the startup :
+      
+      versionSuffix = EMPTY;
+    }
+    return APP_NAME + versionSuffix + " - Renames / moves a file or folder and updates all " + WIN_SHORTCUT_EXTENSION + " shortcuts accordingly.";
+  }
+  
   
   /**
    * The DEFAULT value for the {@link AAppContext#currentVerbosity verbosity} level if not specified.

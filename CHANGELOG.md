@@ -7,6 +7,8 @@
 
 ### Changed
 
+- Show the module's version in the start-up messages, in the log titles and in the usage text: the application description now includes the version read through `AAppContext.getVersion`, e.g. `MoveWithShortcuts v. 1.2.3 - ...` .
+
 - Update the `threadsafenumberformat` dependency to its latest version.
 
 - Update the `dlog` dependency to its latest version.
