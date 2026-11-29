@@ -45,10 +45,10 @@ import static java.util.Arrays.asList;
 import static move_with_shortcuts.MoveWithShortcuts.CANCEL_CHARS;
 import static org.apache.commons.lang3.StringUtils.EMPTY;
 import static org.apache.commons.lang3.StringUtils.isBlank;
-import static org.fusesource.jansi.Ansi.Color.BLACK;
-import static org.fusesource.jansi.Ansi.Color.CYAN;
-import static org.fusesource.jansi.Ansi.Color.RED;
-import static org.fusesource.jansi.Ansi.Color.YELLOW;
+import static duser_input_output.ConsoleColor.BLACK;
+import static duser_input_output.ConsoleColor.CYAN;
+import static duser_input_output.ConsoleColor.RED;
+import static duser_input_output.ConsoleColor.YELLOW;
 
 
 // @formatter:off

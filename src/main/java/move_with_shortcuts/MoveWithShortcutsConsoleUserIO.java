@@ -7,7 +7,7 @@ package move_with_shortcuts;
 import duser_input_output.impl.consoleUserIO.ColorConsoleUserIO;
 import dutil.io.ConditionallyCloseablePrintStream;
 import jakarta.validation.constraints.NotNull;
-import org.fusesource.jansi.Ansi;
+import duser_input_output.ConsoleColor;
 
 import java.io.InputStream;
 
@@ -49,8 +49,8 @@ final class MoveWithShortcutsConsoleUserIO extends ColorConsoleUserIO {
   static MoveWithShortcutsConsoleUserIO newInstance(@NotNull InputStream inStream
                                                   , @NotNull ConditionallyCloseablePrintStream out
                                                   , @NotNull ConditionallyCloseablePrintStream err
-                                  , Ansi.Color fgOutColor, Ansi.Color bgOutColor,  Ansi.Color fgErrColor
-                                  , Ansi.Color bgErrColor, Ansi.Color fgWarnColor, Ansi.Color bgWarnColor) {
+                                  , ConsoleColor fgOutColor, ConsoleColor bgOutColor,  ConsoleColor fgErrColor
+                                  , ConsoleColor bgErrColor, ConsoleColor fgWarnColor, ConsoleColor bgWarnColor) {
                                   
     return new MoveWithShortcutsConsoleUserIO(inStream,   out,        err
                                             , fgOutColor, bgOutColor, fgErrColor, bgErrColor, fgWarnColor
@@ -81,8 +81,8 @@ final class MoveWithShortcutsConsoleUserIO extends ColorConsoleUserIO {
   private MoveWithShortcutsConsoleUserIO(@NotNull InputStream inStream
                                        , @NotNull ConditionallyCloseablePrintStream out
                                        , @NotNull ConditionallyCloseablePrintStream err
-                       , Ansi.Color fgOutColor, Ansi.Color bgOutColor,  Ansi.Color fgErrColor
-                       , Ansi.Color bgErrColor, Ansi.Color fgWarnColor, Ansi.Color bgWarnColor) {
+                       , ConsoleColor fgOutColor, ConsoleColor bgOutColor,  ConsoleColor fgErrColor
+                       , ConsoleColor bgErrColor, ConsoleColor fgWarnColor, ConsoleColor bgWarnColor) {
                        
     super(inStream,   out,        err, fgOutColor, bgOutColor, fgErrColor, bgErrColor, fgWarnColor, bgWarnColor);
   }
