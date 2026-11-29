@@ -7,8 +7,6 @@
 /ToDo/**/*.lnk
 /!Situaz.TXT
 /0.txt
-/BuildOrchestrator-MoveWithShortcuts*.BAT
-/Build List*.TXT
 /CleanTestOutputAndLogs*.BAT
 /dependency-updates.tsv
 /Packaging/MoveWithShortcuts*.zip
