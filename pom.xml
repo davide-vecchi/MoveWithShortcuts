@@ -199,6 +199,7 @@
                                     <mainClass>move_with_shortcuts.MoveWithShortcutsMain</mainClass>
                                 </manifest>
                                 <manifestEntries>
+                                    <Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access>
                                     <Implementation-Vendor>GitHub: davide-vecchi</Implementation-Vendor>
                                     <Build-Timestamp>${maven.build.timestamp}</Build-Timestamp>
                                 </manifestEntries>
