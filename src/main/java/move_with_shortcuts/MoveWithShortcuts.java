@@ -657,7 +657,7 @@ public class MoveWithShortcuts {
       if (! userAborted) {
       
         this.appContext.outUser(NL + "The processing of the " + FMT0DG.format(shortcuts.size()) +
-                                             " shortcut file(s) has started, at " + new Date() + " ." + NL);
+                                             " shortcut file(s) has started, at " + new Date() + " .");
                                              
         // Update all the shortcuts that point to the location as it was before the renaming / moving :
         

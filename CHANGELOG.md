@@ -27,6 +27,8 @@
 
 - The operation-detail area now reproduces the execution text faithfully: blank lines are no longer discarded, so the per-shortcut outcome blocks and the messages keep the separation they have in the console.
 
+- The message reporting that the processing of the shortcuts has started no longer adds a trailing blank line, so the block that follows it is separated by a single blank line.
+
 
 ### Added
 
