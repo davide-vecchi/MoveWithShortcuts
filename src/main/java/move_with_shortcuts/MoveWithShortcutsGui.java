@@ -477,8 +477,9 @@ final class MoveWithShortcutsGui implements Serializable {
     
     final Font statusFont = this.statusArea.getFont();
     
-    this.statusArea.setFont(new Font("Tahoma", Font.PLAIN, statusFont != null ? statusFont.getSize()
-                                                                                                 : 12));
+    this.statusArea.setFont(new Font("Cascadia Mono", Font.PLAIN, statusFont != null
+                                                                                                    ? statusFont.getSize()
+                                                                                                    : 12));
     this.defaultStatusForeground = this.statusArea.getForeground();
     
     this.originalField.setToolTipText("The file or folder to move / rename, or the path it had before.");
