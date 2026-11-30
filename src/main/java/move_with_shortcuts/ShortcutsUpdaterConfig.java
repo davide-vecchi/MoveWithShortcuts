@@ -166,6 +166,36 @@ final class ShortcutsUpdaterConfig {
   }
   
   /**
+   * Returns the font family of the GUI operation-detail area configured in the configuration file, or {@code null} if
+   * there is no usable configuration file or the parameter is absent.
+   *
+   * @param appContext The application context to use for logging and warnings.
+   *
+   * @return The configured font family, or {@code null}.
+   */
+  static String readStatusAreaFontFamily(@NotNull AAppContext appContext) {
+  
+    final MoveWithShortcutsParams params = readConfiguredParams(appContext);
+    
+    return params == null ? null : params.getStatusAreaFontFamily();
+  }
+  
+  /**
+   * Returns the point size of the GUI operation-detail area's font configured in the configuration file, or {@code
+   * null} if there is no usable configuration file or the parameter is absent.
+   *
+   * @param appContext The application context to use for logging and warnings.
+   *
+   * @return The configured point size, or {@code null}.
+   */
+  static Integer readStatusAreaFontSize(@NotNull AAppContext appContext) {
+  
+    final MoveWithShortcutsParams params = readConfiguredParams(appContext);
+    
+    return params == null ? null : params.getStatusAreaFontSize();
+  }
+  
+  /**
    * Tells whether the configuration file preserves the shortcut files' last-write time, defaulting to {@code false}
    * when there is no usable configuration file.
    *

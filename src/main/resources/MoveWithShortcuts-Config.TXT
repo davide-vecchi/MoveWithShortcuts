@@ -39,3 +39,17 @@ PreserveShortcutTimestamps = false
 # warning at startup.
 #
 DefaultSearchPath = H:\Users\Davide\Davide
+
+#
+# StatusAreaFontFamily : the font family of the GUI operation-detail area.
+# The family must be installed on this system; when it is not, the default family is used and a warning is shown in the
+# operation-detail area at startup. Default : Consolas.
+#
+StatusAreaFontFamily = Cascadia Mono
+
+#
+# StatusAreaFontSize : the point size of the GUI operation-detail area's font, an integer from 6 to 72.
+# A value outside that range falls back to the default size, with a warning in the operation-detail area at startup.
+# Default : 12.
+#
+StatusAreaFontSize = 12

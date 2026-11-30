@@ -32,6 +32,10 @@
 
 ### Added
 
+- The new `StatusAreaFontFamily` and `StatusAreaFontSize` configuration parameters set the font family and the point size
+  of the GUI operation-detail area; the family defaults to `Consolas`, the size to 12, and an unusable value falls back
+  to the default with a warning in the operation-detail area at startup.
+
 - The new `PreserveShortcutTimestamps` configuration parameter, `-preserve-shortcut-timestamps` command-line option
   and GUI checkbox preserve the last-write time ("Date modified") of the shortcut files that are updated; only
   successful updates are restored, also when the shortcut file is renamed. Default off.

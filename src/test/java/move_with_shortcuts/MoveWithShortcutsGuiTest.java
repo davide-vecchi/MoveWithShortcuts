@@ -301,6 +301,59 @@ public class MoveWithShortcutsGuiTest {
   }
   
   /**
+   * Tests that the operation-detail font family is absent by default.
+   */
+  @Test
+  void statusAreaFontFamilyDefaultsToNull() {
+  
+    Assert.assertNull(createParams(Map.of(MoveWithShortcutsParams.SHORTCUTS_UPDATER_PARAM_NAME
+                                        , ShortcutsUpdaterKind.defaultKind().getId()))
+                                        .getStatusAreaFontFamily());
+  }
+  
+  /**
+   * Tests that the operation-detail font family reads the configured value.
+   */
+  @Test
+  void statusAreaFontFamilyReadsValue() {
+  
+    Assert.assertEquals(createParams(Map.of(MoveWithShortcutsParams.STATUS_AREA_FONT_FAMILY_PARAM_NAME
+                                          , "Cascadia Mono"))
+                                          .getStatusAreaFontFamily(), "Cascadia Mono");
+  }
+  
+  /**
+   * Tests that the operation-detail font size is absent by default.
+   */
+  @Test
+  void statusAreaFontSizeDefaultsToNull() {
+  
+    Assert.assertNull(createParams(Map.of(MoveWithShortcutsParams.SHORTCUTS_UPDATER_PARAM_NAME
+                                        , ShortcutsUpdaterKind.defaultKind().getId()))
+                                        .getStatusAreaFontSize());
+  }
+  
+  /**
+   * Tests that the operation-detail font size reads the configured value.
+   */
+  @Test
+  void statusAreaFontSizeReadsValue() {
+  
+    Assert.assertEquals(createParams(Map.of(MoveWithShortcutsParams.STATUS_AREA_FONT_SIZE_PARAM_NAME, "18"))
+                                        .getStatusAreaFontSize().intValue(), 18);
+  }
+  
+  /**
+   * Tests that the operation-detail font size rejects a non-numeric value.
+   */
+  @Test
+  void statusAreaFontSizeRejectsInvalidValue() {
+  
+    Assert.expectThrows(NumberFormatException.class
+                      , () -> createParams(Map.of(MoveWithShortcutsParams.STATUS_AREA_FONT_SIZE_PARAM_NAME, "big")));
+  }
+  
+  /**
    * Tests the console/GUI mode decision.
    */
   @Test

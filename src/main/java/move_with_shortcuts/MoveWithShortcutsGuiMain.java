@@ -29,7 +29,6 @@ import static dutil.string.TextUtilities.NL2;
 import static dutil.system.OSUtilities.setSystemEncodingUTF8;
 import static move_with_shortcuts.MoveWithShortcutsMain.APP_DESCR;
 import static move_with_shortcuts.MoveWithShortcutsMain.APP_NAME;
-import static org.apache.commons.lang3.StringUtils.isBlank;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 
@@ -153,12 +152,18 @@ public final class MoveWithShortcutsGuiMain {
                                                  ? preserveShortcutTimestampsOverride.booleanValue()
                                                  : ShortcutsUpdaterConfig.readPreserveShortcutTimestamps(appContext);
                                                  
-      final String combinedWarning = combineWarnings(warningMessage, defaultSearchPath.warning());
-      
+      final StatusAreaFontDefaults.Resolution statusAreaFont = StatusAreaFontDefaults.resolveStatusAreaFont(
+              ShortcutsUpdaterConfig.readStatusAreaFontFamily(appContext)
+            , ShortcutsUpdaterConfig.readStatusAreaFontSize(appContext));
+            
+      final String combinedWarning = combineWarnings(warningMessage, defaultSearchPath.warning()
+                                                          , statusAreaFont.warning());
+                                                          
       SwingUtilities.invokeLater(() -> MoveWithShortcutsGui.show(appContext,       updaterKind
                                                                       , originalPath,     destinationPath
                                                                       , searchPrefill,    shortcutFileNamePolicy
                                                                       , preserveShortcutTimestamps
+                                                                      , statusAreaFont.family(), statusAreaFont.size()
                                                                       , progressReporter, textReporter
                                                                       , combinedWarning));
     }
@@ -171,30 +176,29 @@ public final class MoveWithShortcutsGuiMain {
   }
   
   /**
-   * Combines two optional warning messages.
+   * Combines the given optional warning messages.
    *
-   * @param first The first warning, or {@code null}.<br>
+   * @param warnings The warnings, in display order; blank or {@code null} ones are ignored.
    *
-   * @param second The second warning, or {@code null}.
-   *
-   * @return The combined warning, or {@code null}.
+   * @return The combined warning, or {@code null} when there is none.
    */
-  private static String combineWarnings(String first, String second) {
+  private static String combineWarnings(String... warnings) {
   
-    final String result;
+    final StringBuilder builder = new StringBuilder();
     
-    if (isBlank(first)) {
+    for (final String warning : warnings) {
     
-      result = second;
+      if (isNotBlank(warning)) {
+      
+        if (builder.length() > ZERO_i) {
+        
+          builder.append(NL2);
+        }
+        builder.append(warning);
+      }
     }
-    else if (isBlank(second)) {
+    final String result = builder.length() == ZERO_i ? null : builder.toString();
     
-      result = first;
-    }
-    else {
-    
-      result = first + NL2 + second;
-    }
     return result;
   }
   

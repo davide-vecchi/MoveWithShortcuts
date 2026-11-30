@@ -315,6 +315,10 @@ final class MoveWithShortcutsGui implements Serializable {
    *
    * @param preserveShortcutTimestamps Whether to preserve the updated shortcut files' last-write time initially.<br>
    *
+   * @param statusAreaFontFamily The font family of the operation-detail area.<br>
+   *
+   * @param statusAreaFontSize The point size of the operation-detail area's font.<br>
+   *
    * @param progressReporter The reporter of the progress of the operation.<br>
    *
    * @param textReporter The reporter of the execution texts of the operation.<br>
@@ -325,11 +329,13 @@ final class MoveWithShortcutsGui implements Serializable {
                           , String              originalPath,              String                 destinationPath
                           , String              searchPath,       @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy
                           , boolean             preserveShortcutTimestamps
+                          , @NotNull String     statusAreaFontFamily,        int                    statusAreaFontSize
                  , @NotNull GuiProgressReporter progressReporter, @NotNull GuiTextReporter        textReporter
                           , String              warningMessage) {
                           
     final MoveWithShortcutsGui result = new MoveWithShortcutsGui(appContext, updaterKind, shortcutFileNamePolicy
-                           , preserveShortcutTimestamps, progressReporter, textReporter);
+                           , preserveShortcutTimestamps, statusAreaFontFamily, statusAreaFontSize
+                           , progressReporter, textReporter);
                            
     result.init(originalPath, destinationPath, searchPath, warningMessage);
   }
@@ -345,6 +351,10 @@ final class MoveWithShortcutsGui implements Serializable {
    *
    * @param preserveShortcutTimestamps Whether to preserve the updated shortcut files' last-write time initially.<br>
    *
+   * @param statusAreaFontFamily The font family of the operation-detail area.<br>
+   *
+   * @param statusAreaFontSize The point size of the operation-detail area's font.<br>
+   *
    * @param progressReporter {@link #progressReporter}.<br>
    *
    * @param textReporter {@link #textReporter}.
@@ -352,6 +362,8 @@ final class MoveWithShortcutsGui implements Serializable {
   private MoveWithShortcutsGui(@NotNull AAppContext            appContext, @NotNull ShortcutsUpdaterKind  updaterKind
                              , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy
                              ,                      boolean    preserveShortcutTimestamps
+                             , @NotNull String                 statusAreaFontFamily
+                             ,                      int        statusAreaFontSize
                              , @NotNull GuiProgressReporter    progressReporter
                              , @NotNull GuiTextReporter        textReporter) {
                              
@@ -475,11 +487,7 @@ final class MoveWithShortcutsGui implements Serializable {
     
     this.statusArea.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
     
-    final Font statusFont = this.statusArea.getFont();
-    
-    this.statusArea.setFont(new Font("Cascadia Mono", Font.PLAIN, statusFont != null
-                                                                                                    ? statusFont.getSize()
-                                                                                                    : 12));
+    this.statusArea.setFont(new Font(statusAreaFontFamily, Font.PLAIN, statusAreaFontSize));
     this.defaultStatusForeground = this.statusArea.getForeground();
     
     this.originalField.setToolTipText("The file or folder to move / rename, or the path it had before.");

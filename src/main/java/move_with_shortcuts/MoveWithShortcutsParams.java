@@ -8,6 +8,7 @@ import dlog.log.Log;
 import dparam.AParams;
 import dparam.ParamMono;
 import dutil.string.value_parser.BooleanStringParser;
+import dutil.string.value_parser.IntegerStringParser;
 import dutil.string.value_parser.NeutralStringParser;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -54,6 +55,16 @@ final class MoveWithShortcutsParams extends AParams<Object> {
   static final String PRESERVE_SHORTCUT_TIMESTAMPS_PARAM_NAME = "PreserveShortcutTimestamps";
   
   /**
+   * The name of the parameter giving the font family of the GUI operation-detail area.
+   */
+  static final String STATUS_AREA_FONT_FAMILY_PARAM_NAME = "StatusAreaFontFamily";
+  
+  /**
+   * The name of the parameter giving the point size of the GUI operation-detail area's font.
+   */
+  static final String STATUS_AREA_FONT_SIZE_PARAM_NAME = "StatusAreaFontSize";
+  
+  /**
    * The shortcuts updater implementation ID, or the default if the parameter is missing.
    */
   @Getter
@@ -84,6 +95,16 @@ final class MoveWithShortcutsParams extends AParams<Object> {
   @Getter
   private final ParamMono<Object, Boolean> preserveShortcutTimestamps;
   
+  /**
+   * The font family of the GUI operation-detail area, or {@code null} if the parameter is missing.
+   */
+  private final ParamMono<Object, String> statusAreaFontFamily;
+  
+  /**
+   * The point size of the GUI operation-detail area's font, or {@code null} if the parameter is missing.
+   */
+  private final ParamMono<Object, Integer> statusAreaFontSize;
+  
   
   /**
    * @param configurationMap {@link #configurationMap}.<br>
@@ -105,6 +126,10 @@ final class MoveWithShortcutsParams extends AParams<Object> {
     this.defaultSearchPath = newParamMono(DEFAULT_SEARCH_PATH_PARAM_NAME);
     
     this.preserveShortcutTimestamps = newParamMono(PRESERVE_SHORTCUT_TIMESTAMPS_PARAM_NAME);
+    
+    this.statusAreaFontFamily = newParamMono(STATUS_AREA_FONT_FAMILY_PARAM_NAME);
+    
+    this.statusAreaFontSize = newParamMono(STATUS_AREA_FONT_SIZE_PARAM_NAME);
   }
   
   
@@ -128,6 +153,12 @@ final class MoveWithShortcutsParams extends AParams<Object> {
                           
     this.preserveShortcutTimestamps.setValueParser(new BooleanStringParser())
                                    .loadOptionalValue(FALSE);
+                                   
+    this.statusAreaFontFamily.setValueParser(new NeutralStringParser())
+                             .loadOptionalValue(null);
+                             
+    this.statusAreaFontSize.setValueParser(new IntegerStringParser())
+                           .loadOptionalValue(null);
   }
   
   /**
@@ -187,5 +218,25 @@ final class MoveWithShortcutsParams extends AParams<Object> {
   boolean isPreserveShortcutTimestamps() {
   
     return this.preserveShortcutTimestamps.value.booleanValue();
+  }
+  
+  /**
+   * Returns the configured font family of the GUI operation-detail area.
+   *
+   * @return The configured value, or {@code null} if the parameter is absent.
+   */
+  String getStatusAreaFontFamily() {
+  
+    return this.statusAreaFontFamily.value;
+  }
+  
+  /**
+   * Returns the configured point size of the GUI operation-detail area's font.
+   *
+   * @return The configured value, or {@code null} if the parameter is absent.
+   */
+  Integer getStatusAreaFontSize() {
+  
+    return this.statusAreaFontSize.value;
   }
 }
