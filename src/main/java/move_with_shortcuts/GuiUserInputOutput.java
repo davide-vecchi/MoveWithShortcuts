@@ -298,7 +298,7 @@ final class GuiUserInputOutput extends NeutralUserInputOutput {
   }
   
   /**
-   * Reports one non-blank execution text.
+   * Reports one execution text, including an empty one.
    *
    * @param kind The kind of the text.<br>
    *
@@ -306,7 +306,7 @@ final class GuiUserInputOutput extends NeutralUserInputOutput {
    */
   private void reportText(@NotNull GuiTextKind kind, String text) {
   
-    if (text != null && ! text.isBlank()) {
+    if (text != null) {
     
       this.textReporter.report(new GuiTextUpdate(kind, text));
     }

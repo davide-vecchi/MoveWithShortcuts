@@ -25,6 +25,8 @@
 
 - Update the `dparam` dependency to its latest version.
 
+- The operation-detail area now reproduces the execution text faithfully: blank lines are no longer discarded, so the per-shortcut outcome blocks and the messages keep the separation they have in the console.
+
 
 ### Added
 

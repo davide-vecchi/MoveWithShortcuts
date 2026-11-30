@@ -99,6 +99,21 @@ public class GuiUserInputOutputTest {
   }
   
   /**
+   * Tests that blank lines are forwarded, so the operation-detail area can reproduce the text faithfully.
+   */
+  @Test
+  void forwardsBlankLines() {
+  
+    final List<String> texts = new ArrayList<>();
+    
+    final GuiUserInputOutput userIO = newUserIO(texts);
+    
+    userIO.outChars("one" + NL + NL + "two" + NL);
+    
+    Assert.assertEquals(texts, List.of("NORMAL=one", "NORMAL=", "NORMAL=two"));
+  }
+  
+  /**
    * Tests that a warning flushes the pending normal text first.
    */
   @Test

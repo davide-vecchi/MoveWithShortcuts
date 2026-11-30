@@ -1557,7 +1557,8 @@ final class MoveWithShortcutsGui implements Serializable {
   }
   
   /**
-   * Appends one execution text to the operation-detail area in execution order, and trims the history.
+   * Appends one execution text to the operation-detail area in execution order, as an empty line when the text is
+   * blank, and trims the history.
    *
    * @param kind The kind of the text.<br>
    *
@@ -1567,7 +1568,15 @@ final class MoveWithShortcutsGui implements Serializable {
   
     final String trimmed = text.strip();
     
-    if (! trimmed.isEmpty()) {
+    if (trimmed.isEmpty()) {
+    
+      this.statusArea.append(NL);
+      
+      trimStatusArea();
+      
+      this.statusArea.setCaretPosition(this.statusArea.getDocument().getLength());
+    }
+    else {
     
       final String prefix = kind == GuiTextKind.WARNING ? "WARNING: "
                           : kind == GuiTextKind.ERROR   ? "ERROR: "
