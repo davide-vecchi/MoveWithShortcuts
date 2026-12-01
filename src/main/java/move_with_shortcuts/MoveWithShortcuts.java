@@ -638,7 +638,8 @@ public class MoveWithShortcuts {
       
         // Do the requested renaming / moving :
         
-        renameFileOrFolder(originalFileOrFolder, destinationFileOrFolder.o1);
+        renameFileOrFolder(originalFileOrFolder, destinationFileOrFolder.o1
+                         , ShortcutsUpdaterConfig.readSourceFolderCleanup(this.appContext));
       }
       // Retrieve all the shortcuts that need to be checked and possibly updated :
       
@@ -1013,17 +1014,29 @@ public class MoveWithShortcuts {
   }
   
   /**
-   * Renames / moves the file or folder from the existing path to the new path.
+   * Renames / moves the file or folder from the existing path to the new path, then applies the given source folder
+   * cleanup policy.
+   *
+   * @param originalFileOrFolder The file or folder to rename / move.<br>
+   *
+   * @param destinationFileOrFolder The new path.<br>
+   *
+   * @param cleanupPolicy The policy for the source folders that the move leaves empty.
    */
-  private void renameFileOrFolder(File originalFileOrFolder, File destinationFileOrFolder) throws IOException {
-  
+  private void renameFileOrFolder(File originalFileOrFolder, File destinationFileOrFolder
+                                , SourceFolderCleanupPolicy cleanupPolicy) throws IOException {
+                                
     this.appContext.outUser(ONE_i, NL + "Renaming / moving" + NL2T + dq(getCanonicalPath(originalFileOrFolder)) + NL2T + "to" + NL2T + dq(getCanonicalPath(destinationFileOrFolder)) + NL2T + "...");
+    
+    final boolean movedFolder = originalFileOrFolder.isDirectory();
     
     if (! destinationFileOrFolder.getParentFile().exists()) {
     
       FileUtils.forceMkdir(destinationFileOrFolder.getParentFile());
     }
     Files.move(originalFileOrFolder.toPath(), destinationFileOrFolder.toPath(), StandardCopyOption.REPLACE_EXISTING);
+    
+    SourceFolderCleanup.apply(cleanupPolicy, originalFileOrFolder, movedFolder, this.appContext);
     
     this.appContext.outUser(ONE_i, "Done.");
   }

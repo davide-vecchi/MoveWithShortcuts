@@ -354,6 +354,37 @@ public class MoveWithShortcutsGuiTest {
   }
   
   /**
+   * Tests that the source folder cleanup policy defaults to {@code delete-ancestors}.
+   */
+  @Test
+  void sourceFolderCleanupDefaultsToDeleteAncestors() {
+  
+    Assert.assertEquals(createParams(Map.of(MoveWithShortcutsParams.SHORTCUTS_UPDATER_PARAM_NAME
+                                          , ShortcutsUpdaterKind.defaultKind().getId()))
+                                          .getSourceFolderCleanupId(), "delete-ancestors");
+  }
+  
+  /**
+   * Tests that the source folder cleanup policy reads the configured value.
+   */
+  @Test
+  void sourceFolderCleanupReadsValue() {
+  
+    Assert.assertEquals(createParams(Map.of(MoveWithShortcutsParams.SOURCE_FOLDER_CLEANUP_PARAM_NAME, "report"))
+                                          .getSourceFolderCleanupId(), "report");
+  }
+  
+  /**
+   * Tests that the source folder cleanup policy rejects an invalid value.
+   */
+  @Test
+  void sourceFolderCleanupRejectsInvalidValue() {
+  
+    Assert.expectThrows(IllegalArgumentException.class
+                      , () -> createParams(Map.of(MoveWithShortcutsParams.SOURCE_FOLDER_CLEANUP_PARAM_NAME, "bogus")));
+  }
+  
+  /**
    * Tests the console/GUI mode decision.
    */
   @Test

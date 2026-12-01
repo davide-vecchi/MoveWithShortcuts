@@ -65,6 +65,11 @@ final class MoveWithShortcutsParams extends AParams<Object> {
   static final String STATUS_AREA_FONT_SIZE_PARAM_NAME = "StatusAreaFontSize";
   
   /**
+   * The name of the parameter selecting the policy for the source folders that a folder move leaves empty.
+   */
+  static final String SOURCE_FOLDER_CLEANUP_PARAM_NAME = "SourceFolderCleanup";
+  
+  /**
    * The shortcuts updater implementation ID, or the default if the parameter is missing.
    */
   @Getter
@@ -105,6 +110,11 @@ final class MoveWithShortcutsParams extends AParams<Object> {
    */
   private final ParamMono<Object, Integer> statusAreaFontSize;
   
+  /**
+   * The policy for the source folders that a folder move leaves empty, or the default if the parameter is missing.
+   */
+  private final ParamMono<Object, String> sourceFolderCleanup;
+  
   
   /**
    * @param configurationMap {@link #configurationMap}.<br>
@@ -130,6 +140,8 @@ final class MoveWithShortcutsParams extends AParams<Object> {
     this.statusAreaFontFamily = newParamMono(STATUS_AREA_FONT_FAMILY_PARAM_NAME);
     
     this.statusAreaFontSize = newParamMono(STATUS_AREA_FONT_SIZE_PARAM_NAME);
+    
+    this.sourceFolderCleanup = newParamMono(SOURCE_FOLDER_CLEANUP_PARAM_NAME);
   }
   
   
@@ -159,6 +171,9 @@ final class MoveWithShortcutsParams extends AParams<Object> {
                              
     this.statusAreaFontSize.setValueParser(new IntegerStringParser())
                            .loadOptionalValue(null);
+                           
+    this.sourceFolderCleanup.setValueParser(new NeutralStringParser())
+                            .loadOptionalValue(SourceFolderCleanupPolicy.defaultPolicy().getId());
   }
   
   /**
@@ -168,6 +183,8 @@ final class MoveWithShortcutsParams extends AParams<Object> {
   public void validate() {
   
     // The selected implementation ID is validated when the updater is chosen.
+    
+    SourceFolderCleanupPolicy.parse(this.sourceFolderCleanup.value);
   }
   
   /**
@@ -238,5 +255,15 @@ final class MoveWithShortcutsParams extends AParams<Object> {
   Integer getStatusAreaFontSize() {
   
     return this.statusAreaFontSize.value;
+  }
+  
+  /**
+   * Returns the configured policy for the source folders that a folder move leaves empty.
+   *
+   * @return The configured policy ID.
+   */
+  String getSourceFolderCleanupId() {
+  
+    return this.sourceFolderCleanup.value;
   }
 }

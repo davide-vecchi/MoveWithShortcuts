@@ -29,12 +29,17 @@
 
 - The message reporting that the processing of the shortcuts has started no longer adds a trailing blank line, so the block that follows it is separated by a single blank line.
 
+- A folder move now removes the source folders it leaves empty, walking up and stopping at the first non-empty folder; links and junctions are never removed, and `SourceFolderCleanup = none` restores the previous behaviour.
+
 
 ### Added
 
 - The new `StatusAreaFontFamily` and `StatusAreaFontSize` configuration parameters set the font family and the point size
   of the GUI operation-detail area; the family defaults to `Consolas`, the size to 12, and an unusable value falls back
   to the default with a warning in the operation-detail area at startup.
+
+- The new `SourceFolderCleanup` configuration parameter selects what happens to the source folders that a folder move
+  leaves empty: `delete-ancestors` (the default), `delete-parent`, `report` or `none`.
 
 - The new `PreserveShortcutTimestamps` configuration parameter, `-preserve-shortcut-timestamps` command-line option
   and GUI checkbox preserve the last-write time ("Date modified") of the shortcut files that are updated; only

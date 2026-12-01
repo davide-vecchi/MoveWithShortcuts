@@ -474,6 +474,56 @@ public class MoveWithShortcutsTest {
     }
   }
   
+  /**
+   * Tests that moving a folder across different parent chains does not leave the emptied source folders behind.
+   *
+   * @throws Throwable If the move fails.
+   */
+  @Test
+  void moveFolderAcrossParentChains() throws Throwable {
+  
+    for (final IShortcutsUpdater u : this.updatersToTest) {
+    
+      this.devLog.log("moveFolderAcrossParentChains() with " + u + NL);
+      
+      // General case: every intermediate component changes, so the move empties the whole OLD chain.
+      
+      final File root = Files.createTempDirectory(newTempSubfolder(true), "moveChains_").toFile();
+      
+      final File oldLeaf = new File(root, calcPath("SameRoot", "OLDaaa", "OLDbbb", "OldLeaf"));
+      
+      Files.createDirectories(oldLeaf.toPath());
+      
+      Files.writeString(new File(oldLeaf, "inner" + EXTENSION_SEPARATOR + "txt").toPath(), "inner content");
+      
+      final File newLeaf = new File(root, calcPath("SameRoot", "NEWaaa", "NEWbbb", "NewLeaf"));
+      
+      final File searchDir = Files.createDirectory(root.toPath().resolve("search")).toFile();
+      
+      lenient().when(this.mockUserIO.in(anyString(), anyString(), anyString()))
+               .thenReturn(getCanonicalPath(oldLeaf))
+               .thenReturn(getCanonicalPath(newLeaf))
+               .thenReturn(getCanonicalPath(searchDir))
+               .thenReturn(S(MAX_VERBOSITY));
+               
+      final MoveWithShortcuts app = MoveWithShortcuts.newInstance(this.mockAppContext);
+      
+      runApp(app, u);
+      
+      Assert.assertFalse(oldLeaf.exists(), amp(u) + "Source folder should have been moved");
+      
+      Assert.assertTrue(new File(newLeaf, "inner" + EXTENSION_SEPARATOR + "txt").exists(), amp(u));
+      
+      Assert.assertFalse(oldLeaf.getParentFile().exists()
+                       , amp(u) + "The intermediate folder emptied by the move should not be left behind : "
+                                  + oldLeaf.getParentFile().getPath());
+                                  
+      Assert.assertFalse(oldLeaf.getParentFile().getParentFile().exists()
+                       , amp(u) + "The top folder emptied by the move should not be left behind : "
+                                  + oldLeaf.getParentFile().getParentFile().getPath());
+    }
+  }
+  
   @Test
   void createParentDirs() throws Throwable {
   

@@ -196,6 +196,22 @@ final class ShortcutsUpdaterConfig {
   }
   
   /**
+   * Returns the policy for the source folders that a folder move leaves empty, defaulting to the default policy when
+   * there is no usable configuration file.
+   *
+   * @param appContext The application context to use for logging and warnings.
+   *
+   * @return The configured policy.
+   */
+  static SourceFolderCleanupPolicy readSourceFolderCleanup(@NotNull AAppContext appContext) {
+  
+    final MoveWithShortcutsParams params = readConfiguredParams(appContext);
+    
+    return params == null ? SourceFolderCleanupPolicy.defaultPolicy()
+                          : SourceFolderCleanupPolicy.parse(params.getSourceFolderCleanupId());
+  }
+  
+  /**
    * Tells whether the configuration file preserves the shortcut files' last-write time, defaulting to {@code false}
    * when there is no usable configuration file.
    *
