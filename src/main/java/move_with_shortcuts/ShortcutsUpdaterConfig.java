@@ -38,6 +38,12 @@ final class ShortcutsUpdaterConfig {
    */
   static final String CONFIG_FILE_NAME = "MoveWithShortcuts-Config.TXT";
   
+  /**
+   * A configuration map with no known parameter, used to let the parameters take their defaults when the configuration
+   * file is absent or unusable; {@code AParams} does not accept an empty map.
+   */
+  private static final Map<String, String> NO_CONFIGURATION_MAP = Map.of("NoConfigurationFile", "true");
+  
   
   /**
    * Private constructor to prevent instantiation.
@@ -46,80 +52,72 @@ final class ShortcutsUpdaterConfig {
   
   
   /**
-   * Reads the configuration parameters from the configuration file.
+   * Reads the configuration parameters from the configuration file, using the defaults when there is no configuration
+   * file or it is unusable. Every caller loads this object once and reads the values from it, so that a process uses a
+   * single snapshot of the configuration.
    *
    * @param appContext The application context to use for logging and warnings.
    *
-   * @return The populated and validated parameters, or {@code null} if there is no usable configuration file.
+   * @return The populated and validated parameters; never {@code null}.
    */
   static MoveWithShortcutsParams readConfiguredParams(@NotNull AAppContext appContext) {
   
     final File configFile = findConfigFile();
     
-    MoveWithShortcutsParams result = null;
+    MoveWithShortcutsParams result;
     
-    if (configFile != null) {
+    if (configFile == null) {
+    
+      result = newParams(NO_CONFIGURATION_MAP, "Default values (no configuration file)", appContext);
+    }
+    else {
     
       try {
       
-        final Map<String, String> configurationMap = toMap(readProperties(getCanonicalPath(
-                                                                                       configFile)));
-        if (! configurationMap.isEmpty()) {
+        final Map<String, String> configurationMap = toMap(readProperties(getCanonicalPath(configFile)));
         
-          final MoveWithShortcutsParams params = new MoveWithShortcutsParams(
-                                                                        configurationMap
-                                                          , "Configuration file "
-                                                                         + dq(getCanonicalPathAsDescr(configFile))
-                                                                       , appContext.devLog);
-          params.populate();
-          
-          params.validate();
-          
-          result = params;
-        }
+        result = newParams(configurationMap
+                         , "Configuration file " + dq(getCanonicalPathAsDescr(configFile)), appContext);
       }
       catch (RuntimeException e) {
       
         appContext.warnUser(NL + "Could not use the configuration file " + dq(getCanonicalPathAsDescr(configFile))
                                        + " : " + e.getLocalizedMessage() + NL2T + "Using the default values.");
+                                       
+        result = newParams(NO_CONFIGURATION_MAP, "Default values (unusable configuration file)", appContext);
       }
     }
     return result;
   }
   
   /**
-   * Returns the shortcuts updater ID configured in the configuration file, or {@code null} if there is no usable
-   * configuration file.
+   * Builds the configuration parameters from the given map.
    *
-   * @param appContext The application context to use for logging and warnings.
+   * @param configurationMap The configuration map.<br>
    *
-   * @return The configured ID, or {@code null}.
+   * @param sourceDescr The description of the source of the values.<br>
+   *
+   * @param appContext The application context whose developer log receives the parameter diagnostics.
+   *
+   * @return The populated and validated parameters.
    */
-  static String readConfiguredUpdaterId(@NotNull AAppContext appContext) {
-  
-    final MoveWithShortcutsParams params = readConfiguredParams(appContext);
+  private static MoveWithShortcutsParams newParams(@NotNull Map<String, String> configurationMap
+                                                 , @NotNull String              sourceDescr
+                                                 , @NotNull AAppContext         appContext) {
+                                                 
+    final MoveWithShortcutsParams result = new MoveWithShortcutsParams(configurationMap
+                                                                     , sourceDescr, appContext.devLog);
+    result.populate();
     
-    return params == null ? null : params.getShortcutsUpdaterId();
-  }
-  
-  /**
-   * Tells whether the configuration file enables the Windows Explorer context-menu integration, defaulting to {@code
-   * true} when there is no usable configuration file.
-   *
-   * @param appContext The application context to use for logging and warnings.
-   *
-   * @return Whether the integration is enabled.
-   */
-  static boolean readCreateContextMenu(@NotNull AAppContext appContext) {
-  
-    final MoveWithShortcutsParams params = readConfiguredParams(appContext);
+    result.validate();
     
-    return params == null || params.isCreateContextMenu();
+    return result;
   }
   
   /**
    * Tells whether the configuration file selects console mode, defaulting to {@code false} when there is no usable
-   * configuration file.
+   * configuration file. It runs before an application context exists, so it reads the property directly instead of
+   * loading the parameters.
    *
    * @return Whether console mode is selected.
    */
@@ -148,82 +146,6 @@ final class ShortcutsUpdaterConfig {
       }
     }
     return result;
-  }
-  
-  /**
-   * Returns the default search folder configured in the configuration file, or {@code null} if there is no usable
-   * configuration file or the parameter is absent.
-   *
-   * @param appContext The application context to use for logging and warnings.
-   *
-   * @return The configured default search folder, or {@code null}.
-   */
-  static String readConfiguredDefaultSearchPath(@NotNull AAppContext appContext) {
-  
-    final MoveWithShortcutsParams params = readConfiguredParams(appContext);
-    
-    return params == null ? null : params.getDefaultSearchPath();
-  }
-  
-  /**
-   * Returns the font family of the GUI operation-detail area configured in the configuration file, or {@code null} if
-   * there is no usable configuration file or the parameter is absent.
-   *
-   * @param appContext The application context to use for logging and warnings.
-   *
-   * @return The configured font family, or {@code null}.
-   */
-  static String readStatusAreaFontFamily(@NotNull AAppContext appContext) {
-  
-    final MoveWithShortcutsParams params = readConfiguredParams(appContext);
-    
-    return params == null ? null : params.getStatusAreaFontFamily();
-  }
-  
-  /**
-   * Returns the point size of the GUI operation-detail area's font configured in the configuration file, or {@code
-   * null} if there is no usable configuration file or the parameter is absent.
-   *
-   * @param appContext The application context to use for logging and warnings.
-   *
-   * @return The configured point size, or {@code null}.
-   */
-  static Integer readStatusAreaFontSize(@NotNull AAppContext appContext) {
-  
-    final MoveWithShortcutsParams params = readConfiguredParams(appContext);
-    
-    return params == null ? null : params.getStatusAreaFontSize();
-  }
-  
-  /**
-   * Returns the policy for the source folders that a folder move leaves empty, defaulting to the default policy when
-   * there is no usable configuration file.
-   *
-   * @param appContext The application context to use for logging and warnings.
-   *
-   * @return The configured policy.
-   */
-  static SourceFolderCleanupPolicy readSourceFolderCleanup(@NotNull AAppContext appContext) {
-  
-    final MoveWithShortcutsParams params = readConfiguredParams(appContext);
-    
-    return params == null ? SourceFolderCleanupPolicy.defaultPolicy()
-                          : SourceFolderCleanupPolicy.parse(params.getSourceFolderCleanupId());
-  }
-  
-  /**
-   * Tells whether the configuration file preserves the shortcut files' last-write time, defaulting to {@code false}
-   * when there is no usable configuration file.
-   *
-   * @param appContext The application context to use for logging and warnings.
-   *
-   * @return Whether the timestamps must be preserved.
-   */
-  static boolean readPreserveShortcutTimestamps(@NotNull AAppContext appContext) {
-  
-    final MoveWithShortcutsParams params = readConfiguredParams(appContext);
-    
-    return params != null && params.isPreserveShortcutTimestamps();
   }
   
   /**

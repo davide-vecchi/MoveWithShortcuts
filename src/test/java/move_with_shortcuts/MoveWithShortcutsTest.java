@@ -1565,16 +1565,18 @@ public class MoveWithShortcutsTest {
   @Test
   void configFileAndCliSelectionWork() throws Throwable {
   
-    Assert.assertEquals(ShortcutsUpdaterConfig.readConfiguredUpdaterId(this.mockAppContext), "ps-scripts-multi");
+    final MoveWithShortcutsParams params = ShortcutsUpdaterConfig.readConfiguredParams(this.mockAppContext);
+    
+    Assert.assertEquals(params.getShortcutsUpdaterId(), "ps-scripts-multi");
     
     final ParsedArgs args = newMixedArgsSpec()
             .parsePartial(new String[] {DASH_STR + MoveWithShortcutsMain.SHORTCUTS_UPDATER_OPTION_NAME
                                       , "ps-scripts-multi"});
                                       
-    Assert.assertEquals(MoveWithShortcutsMain.selectShortcutsUpdater(args, this.mockAppContext)
+    Assert.assertEquals(MoveWithShortcutsMain.selectShortcutsUpdater(args, this.mockAppContext, params)
                       , ShortcutsUpdaterKind.PS_SCRIPTS_MULTI);
                       
-    Assert.assertEquals(MoveWithShortcutsMain.selectShortcutsUpdater(null, this.mockAppContext)
+    Assert.assertEquals(MoveWithShortcutsMain.selectShortcutsUpdater(null, this.mockAppContext, params)
                       , ShortcutsUpdaterKind.PS_SCRIPTS_MULTI);
   }
   

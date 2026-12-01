@@ -129,15 +129,17 @@ public final class MoveWithShortcutsGuiMain {
       
       setSystemLookAndFeel();
       
-      installOrUpdateContextMenu(appContext, createContextMenuOverride);
+      final MoveWithShortcutsParams params = ShortcutsUpdaterConfig.readConfiguredParams(appContext);
+      
+      installOrUpdateContextMenu(appContext, createContextMenuOverride, params);
       
       final ShortcutsUpdaterKind updaterKind = updaterKindOverride != null ?
                                                updaterKindOverride
-                                             : MoveWithShortcutsMain.selectShortcutsUpdaterForGui(appContext);
-                                              
+                                             : MoveWithShortcutsMain.selectShortcutsUpdaterForGui(appContext, params);
+                                             
       final String configuredDefaultSearchPath = isNotBlank(defaultSearchPathArg)
                                                ? defaultSearchPathArg
-                                               : ShortcutsUpdaterConfig.readConfiguredDefaultSearchPath(appContext);
+                                               : params.getDefaultSearchPath();
                                                
       final String defaultSearchPathSource = isNotBlank(defaultSearchPathArg)
                                           ? "command-line option -" + MoveWithShortcutsMain.DEFAULT_SEARCH_OPTION_NAME
@@ -150,16 +152,15 @@ public final class MoveWithShortcutsGuiMain {
       
       final boolean preserveShortcutTimestamps = preserveShortcutTimestampsOverride != null
                                                  ? preserveShortcutTimestampsOverride.booleanValue()
-                                                 : ShortcutsUpdaterConfig.readPreserveShortcutTimestamps(appContext);
+                                                 : params.isPreserveShortcutTimestamps();
                                                  
       final StatusAreaFontDefaults.Resolution statusAreaFont = StatusAreaFontDefaults.resolveStatusAreaFont(
-              ShortcutsUpdaterConfig.readStatusAreaFontFamily(appContext)
-            , ShortcutsUpdaterConfig.readStatusAreaFontSize(appContext));
-            
+              params.getStatusAreaFontFamily(), params.getStatusAreaFontSize());
+              
       final String combinedWarning = combineWarnings(warningMessage, defaultSearchPath.warning()
                                                           , statusAreaFont.warning());
                                                           
-      SwingUtilities.invokeLater(() -> MoveWithShortcutsGui.show(appContext,       updaterKind
+      SwingUtilities.invokeLater(() -> MoveWithShortcutsGui.show(appContext, params, updaterKind
                                                                       , originalPath,     destinationPath
                                                                       , searchPrefill,    shortcutFileNamePolicy
                                                                       , preserveShortcutTimestamps
@@ -313,13 +314,16 @@ public final class MoveWithShortcutsGuiMain {
    * @param appContext The application context to use for the configuration and the messages.<br>
    *
    * @param createContextMenuOverride Whether to create or update the integration, or {@code null} to use the
-   *        configuration.
+   *        configuration.<br>
+   *
+   * @param params The configuration parameters.
    */
   private static void installOrUpdateContextMenu(@NotNull AAppContext appContext
-                                               , Boolean createContextMenuOverride) {
+                                               , Boolean createContextMenuOverride
+                                               , @NotNull MoveWithShortcutsParams params) {
                                                
     final boolean enabled = createContextMenuOverride != null ? createContextMenuOverride.booleanValue()
-                                                              : ShortcutsUpdaterConfig.readCreateContextMenu(appContext);
+                                                              : params.isCreateContextMenu();
                                                               
     if (enabled) {
     

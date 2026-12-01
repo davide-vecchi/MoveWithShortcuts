@@ -303,6 +303,8 @@ final class MoveWithShortcutsGui implements Serializable {
    *
    * @param appContext The application context to use for logging.<br>
    *
+   * @param params The configuration parameters, loaded once by the entry point.<br>
+   *
    * @param updaterKind The shortcuts updater implementation to use initially.<br>
    *
    * @param originalPath The original path to prefill, or {@code null}.<br>
@@ -325,7 +327,8 @@ final class MoveWithShortcutsGui implements Serializable {
    *
    * @param warningMessage A message to show in the operation-detail area, or {@code null}.
    */
-  static void show(@NotNull AAppContext         appContext,       @NotNull ShortcutsUpdaterKind   updaterKind
+  static void show(@NotNull AAppContext         appContext, @NotNull MoveWithShortcutsParams params
+                          , @NotNull ShortcutsUpdaterKind   updaterKind
                           , String              originalPath,              String                 destinationPath
                           , String              searchPath,       @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy
                           , boolean             preserveShortcutTimestamps
@@ -333,9 +336,9 @@ final class MoveWithShortcutsGui implements Serializable {
                  , @NotNull GuiProgressReporter progressReporter, @NotNull GuiTextReporter        textReporter
                           , String              warningMessage) {
                           
-    final MoveWithShortcutsGui result = new MoveWithShortcutsGui(appContext, updaterKind, shortcutFileNamePolicy
-                           , preserveShortcutTimestamps, statusAreaFontFamily, statusAreaFontSize
-                           , progressReporter, textReporter);
+    final MoveWithShortcutsGui result = new MoveWithShortcutsGui(appContext, params, updaterKind
+                           , shortcutFileNamePolicy, preserveShortcutTimestamps
+                           , statusAreaFontFamily, statusAreaFontSize, progressReporter, textReporter);
                            
     result.init(originalPath, destinationPath, searchPath, warningMessage);
   }
@@ -344,6 +347,8 @@ final class MoveWithShortcutsGui implements Serializable {
    * Private constructor. Initialises the fields; {@link #init} then wires the reporters and builds the dialog.
    *
    * @param appContext {@link #appContext}.<br>
+   *
+   * @param params The configuration parameters, loaded once by the entry point.<br>
    *
    * @param updaterKind {@link #updaterKind}.<br>
    *
@@ -359,7 +364,9 @@ final class MoveWithShortcutsGui implements Serializable {
    *
    * @param textReporter {@link #textReporter}.
    */
-  private MoveWithShortcutsGui(@NotNull AAppContext            appContext, @NotNull ShortcutsUpdaterKind  updaterKind
+  private MoveWithShortcutsGui(@NotNull AAppContext appContext
+                             , @NotNull MoveWithShortcutsParams params
+                             , @NotNull ShortcutsUpdaterKind updaterKind
                              , @NotNull ShortcutFileNamePolicy shortcutFileNamePolicy
                              ,                      boolean    preserveShortcutTimestamps
                              , @NotNull String                 statusAreaFontFamily
@@ -371,7 +378,7 @@ final class MoveWithShortcutsGui implements Serializable {
     
     this.updaterKind = assertNonNull(updaterKind);
     
-    this.app = MoveWithShortcuts.newInstance(appContext);
+    this.app = MoveWithShortcuts.newInstance(appContext, params);
     
     this.shortcutFileNamePolicy = assertNonNull(shortcutFileNamePolicy);
     

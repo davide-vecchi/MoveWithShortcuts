@@ -54,6 +54,10 @@
 
 ### Internal changes
 
+- The configuration parameters are now loaded once per process and read from the resulting `MoveWithShortcutsParams`
+  instance, which `MoveWithShortcuts` keeps in a field like the other applications do; before, every parameter access
+  re-read and re-validated the configuration file, up to seven times at GUI startup and once per operation.
+
 - Use `duser_input_output.ConsoleColor` instead of Jansi's `Ansi.Color` for the console colours; the module no longer uses Jansi directly.
 
 - Dependencies used directly by the sources are now declared explicitly instead of arriving transitively (DLibs-0037): org.jabref:mslinks and org.mockito:mockito-core, both used by the tests.

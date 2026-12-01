@@ -23,7 +23,7 @@ import static java.lang.Boolean.TRUE;
 /**
  * The configuration parameters of MWS that can be read from its configuration file.
  */
-final class MoveWithShortcutsParams extends AParams<Object> {
+public final class MoveWithShortcutsParams extends AParams<Object> {
 
 
   @Serial

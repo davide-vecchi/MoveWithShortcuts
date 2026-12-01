@@ -350,7 +350,9 @@ public final class MoveWithShortcutsMain {
                                                                       , screenLog,          userLog,            devLog))
       {
       
-        final MoveWithShortcuts app = MoveWithShortcuts.newInstance(ac);
+        final MoveWithShortcutsParams params = ShortcutsUpdaterConfig.readConfiguredParams(ac);
+        
+        final MoveWithShortcuts app = MoveWithShortcuts.newInstance(ac, params);
         
         try {
         
@@ -364,17 +366,17 @@ public final class MoveWithShortcutsMain {
           final boolean preserveShortcutTimestamps =
                                 args != null && args.wasGiven(PRESERVE_SHORTCUT_TIMESTAMPS_OPTION_NAME)
                                 ? Boolean.parseBoolean(args.getString(PRESERVE_SHORTCUT_TIMESTAMPS_OPTION_NAME))
-                                : ShortcutsUpdaterConfig.readPreserveShortcutTimestamps(ac);
+                                : params.isPreserveShortcutTimestamps();
                                 
           writeLogsHeaders(ac.screenLog, ac.userLog, ac.devLog, APP_NAME, APP_DESCR);
           
-          installOrUpdateContextMenuIfEnabled(args, ac);
+          installOrUpdateContextMenuIfEnabled(args, ac, params);
           
           
           // -------------------------------------------------------
           // Create the selected type of shortcuts updater instance :
           
-          final ShortcutsUpdaterKind shortcutsUpdaterKind = selectShortcutsUpdater(args, ac);
+          final ShortcutsUpdaterKind shortcutsUpdaterKind = selectShortcutsUpdater(args, ac, params);
           
           final IShortcutsUpdater shortcutsTargetUpdater = shortcutsUpdaterKind.newUpdater(ac);
           
@@ -387,7 +389,7 @@ public final class MoveWithShortcutsMain {
           final String configuredDefaultSearchPath =
                                 args != null && args.wasGiven(DEFAULT_SEARCH_OPTION_NAME)
                                 ? args.getFile(DEFAULT_SEARCH_OPTION_NAME).getPath()
-                                : ShortcutsUpdaterConfig.readConfiguredDefaultSearchPath(ac);
+                                : params.getDefaultSearchPath();
                                 
           final String defaultSearchPathSource =
                                 args != null && args.wasGiven(DEFAULT_SEARCH_OPTION_NAME)
@@ -696,13 +698,16 @@ public final class MoveWithShortcutsMain {
    *
    * @param args The parsed arguments, or {@code null} in zero-arg mode.<br>
    *
-   * @param appContext The application context to use for the configuration and the messages.
+   * @param appContext The application context to use for the configuration and the messages.<br>
+   *
+   * @param params The configuration parameters.
    */
-  private static void installOrUpdateContextMenuIfEnabled(ParsedArgs args, @NotNull AAppContext appContext) {
-  
+  private static void installOrUpdateContextMenuIfEnabled(ParsedArgs args, @NotNull AAppContext appContext
+                                                        , @NotNull MoveWithShortcutsParams params) {
+                                                        
     final boolean enabled = args != null && args.wasGiven(CREATE_CONTEXT_MENU_OPTION_NAME)
                             ? Boolean.parseBoolean(args.getString(CREATE_CONTEXT_MENU_OPTION_NAME))
-                            : ShortcutsUpdaterConfig.readCreateContextMenu(appContext);
+                            : params.isCreateContextMenu();
                             
     if (enabled) {
     
@@ -725,12 +730,16 @@ public final class MoveWithShortcutsMain {
    *
    * @param args The parsed arguments, or {@code null} in zero-arg mode.<br>
    *
-   * @param appContext The application context to use for configuration and warnings.
+   * @param appContext The application context to use for configuration and warnings.<br>
+   *
+   * @param params The configuration parameters.
    *
    * @return The selected kind.
    */
-  static ShortcutsUpdaterKind selectShortcutsUpdater(ParsedArgs args, @NotNull AAppContext appContext) throws UserRequestedTermination {
-  
+  static ShortcutsUpdaterKind selectShortcutsUpdater(ParsedArgs args, @NotNull AAppContext appContext
+                                                   , @NotNull MoveWithShortcutsParams params)
+                                                                        throws UserRequestedTermination {
+                                                                        
     ShortcutsUpdaterKind result;
     
     if (args != null && args.wasGiven(SHORTCUTS_UPDATER_OPTION_NAME)) {
@@ -739,7 +748,7 @@ public final class MoveWithShortcutsMain {
     }
     else {
     
-      result = configuredUpdaterOrNull(appContext);
+      result = configuredUpdaterOrNull(appContext, params);
       
       if (result == null) {
       
@@ -754,13 +763,16 @@ public final class MoveWithShortcutsMain {
    * Selects the shortcuts updater implementation for the GUI : the configured one, or the default. It never prompts,
    * because the GUI has no console.
    *
-   * @param appContext The application context to use for the configuration and warnings.
+   * @param appContext The application context to use for the configuration and warnings.<br>
+   *
+   * @param params The configuration parameters.
    *
    * @return The selected kind.
    */
-  static ShortcutsUpdaterKind selectShortcutsUpdaterForGui(@NotNull AAppContext appContext) {
-  
-    ShortcutsUpdaterKind result = configuredUpdaterOrNull(appContext);
+  static ShortcutsUpdaterKind selectShortcutsUpdaterForGui(@NotNull AAppContext appContext
+                                                         , @NotNull MoveWithShortcutsParams params) {
+                                                         
+    ShortcutsUpdaterKind result = configuredUpdaterOrNull(appContext, params);
     
     if (result == null) {
     
@@ -773,13 +785,16 @@ public final class MoveWithShortcutsMain {
    * Returns the shortcuts updater implementation selected in the configuration file, or {@code null} when it is
    * missing or invalid.
    *
-   * @param appContext The application context to use for the configuration and warnings.
+   * @param appContext The application context to use for the configuration and warnings.<br>
+   *
+   * @param params The configuration parameters.
    *
    * @return The configured kind, or {@code null}.
    */
-  private static ShortcutsUpdaterKind configuredUpdaterOrNull(@NotNull AAppContext appContext) {
-  
-    final String configuredId = ShortcutsUpdaterConfig.readConfiguredUpdaterId(appContext);
+  private static ShortcutsUpdaterKind configuredUpdaterOrNull(@NotNull AAppContext appContext
+                                                             , @NotNull MoveWithShortcutsParams params) {
+                                                             
+    final String configuredId = params.getShortcutsUpdaterId();
     
     ShortcutsUpdaterKind result = null;
     

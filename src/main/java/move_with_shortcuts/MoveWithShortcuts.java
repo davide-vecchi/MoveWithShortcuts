@@ -139,6 +139,11 @@ public class MoveWithShortcuts {
   private final @NotNull AAppContext appContext;
   
   /**
+   * The configuration parameters, loaded once when the instance is created and read from here on.
+   */
+  private final @NotNull MoveWithShortcutsParams params;
+  
+  /**
    * The default search folder resolution to use when the console prompts for the search folder; when it is
    * {@link SearchPathDefaults.Resolution#usable() usable} it is also used as the search folder when -search is not
    * given.
@@ -150,22 +155,43 @@ public class MoveWithShortcuts {
   /**
    * Private constructor.
    *
-   * @param appContext {@link #appContext}.
+   * @param appContext {@link #appContext}.<br>
+   *
+   * @param params {@link #params}.
    */
-  protected MoveWithShortcuts(@NotNull AAppContext appContext) {
+  protected MoveWithShortcuts(@NotNull AAppContext appContext, @NotNull MoveWithShortcutsParams params) {
   
     this.appContext = assertNonNull(appContext);
+    
+    this.params = assertNonNull(params);
   }
   
   
   /**
-   * Factory method.
+   * Factory method that loads the configuration parameters once.
    *
    * @param appContext {@link #appContext}.
+   *
+   * @return The new instance.
    */
   public static MoveWithShortcuts newInstance(@NotNull AAppContext appContext) {
   
-    return new MoveWithShortcuts(appContext);
+    return newInstance(assertNonNull(appContext), ShortcutsUpdaterConfig.readConfiguredParams(appContext));
+  }
+  
+  /**
+   * Factory method.
+   *
+   * @param appContext {@link #appContext}.<br>
+   *
+   * @param params {@link #params}.
+   *
+   * @return The new instance.
+   */
+  public static MoveWithShortcuts newInstance(@NotNull AAppContext appContext
+                                            , @NotNull MoveWithShortcutsParams params) {
+                                            
+    return new MoveWithShortcuts(appContext, params);
   }
   
   /**
@@ -639,7 +665,7 @@ public class MoveWithShortcuts {
         // Do the requested renaming / moving :
         
         renameFileOrFolder(originalFileOrFolder, destinationFileOrFolder.o1
-                         , ShortcutsUpdaterConfig.readSourceFolderCleanup(this.appContext));
+                         , SourceFolderCleanupPolicy.parse(this.params.getSourceFolderCleanupId()));
       }
       // Retrieve all the shortcuts that need to be checked and possibly updated :
       
