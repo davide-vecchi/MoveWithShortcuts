@@ -9,6 +9,8 @@
 
 - Update the `commons-lang3` dependency to its latest version.
 
+- Update the `mockito-core` dependency to its latest version.
+
 - Show the module's version in the start-up messages, in the log titles and in the usage text: the application description now includes the version read through `AAppContext.getVersion`, e.g. `MoveWithShortcuts v. 1.2.3 - ...` .
 
 - Update the `threadsafenumberformat` dependency to its latest version.
@@ -55,6 +57,8 @@
 
 
 ### Internal changes
+
+- Remove the explicit `byte-buddy` and `byte-buddy-agent` overrides: `mockito-core` now brings 1.18.17, which supports Java 21, and no source references them.
 
 - The configuration parameters are now loaded once per process and read from the resulting `MoveWithShortcutsParams`
   instance, which `MoveWithShortcuts` keeps in a field like the other applications do; before, every parameter access
