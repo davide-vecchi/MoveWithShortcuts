@@ -36,7 +36,7 @@ CYAN='\033[0;36m'
 NC='\033[0m'
 
 # MoveWithShortcuts version that this script is for
-MWS_VERSION="4.0.0-SNAPSHOT"
+MWS_VERSION="4.1.0-SNAPSHOT"
 
 # List of DLibs required by MoveWithShortcuts (direct + transitive)
 # Format: groupId/artifactId/version
@@ -44,10 +44,10 @@ declare -a DEPS=(
     "djavalibraries/dapplication/2.4.2-SNAPSHOT"
     "djavalibraries/dutil/2.5.1-SNAPSHOT"
     "djavalibraries/dcommandlinearg/1.0.2-SNAPSHOT"
-    "djavalibraries/dfile/2.7.0-SNAPSHOT"
+    "djavalibraries/dfile/3.0.0-SNAPSHOT"
     "djavalibraries/dparam/3.0.1-SNAPSHOT"
     "djavalibraries/dlog/2.4.1-SNAPSHOT"
-    "djavalibraries/duserinputoutput/2.4.2-SNAPSHOT"
+    "djavalibraries/duserinputoutput/3.0.0-SNAPSHOT"
     "javalibraries3rdparty/threadsafenumberformat/2.2.2-SNAPSHOT"
 )
 
