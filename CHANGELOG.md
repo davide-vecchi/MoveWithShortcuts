@@ -35,6 +35,9 @@
 
 - A folder move now removes the source folders it leaves empty, walking up and stopping at the first non-empty folder; links and junctions are never removed, and `SourceFolderCleanup = none` restores the previous behaviour.
 
+- In console mode the configured default search folder is used as the search folder without asking, when it is usable;
+  the prompt appears only when no usable default is configured.
+
 
 ### Added
 
@@ -67,3 +70,5 @@
 - Use `duser_input_output.ConsoleColor` instead of Jansi's `Ansi.Color` for the console colours; the module no longer uses Jansi directly.
 
 - Dependencies used directly by the sources are now declared explicitly instead of arriving transitively (DLibs-0037): org.jabref:mslinks and org.mockito:mockito-core, both used by the tests.
+
+- The executable JAR manifest declares `Enable-Native-Access: ALL-UNNAMED` (JDK 24+ native-access handling).
