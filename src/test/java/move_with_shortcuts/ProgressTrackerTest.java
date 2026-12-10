@@ -127,6 +127,8 @@ public class ProgressTrackerTest {
     
     Assert.assertTrue(ProgressTracker.isProgressLine("Summarizing read results: 1 / 4 (25,00%)"));
     
+    Assert.assertTrue(ProgressTracker.isProgressLine("Updating shortcuts: 1,423 / 13,388 (11%) - 1 updated, 1,423 skipped"));
+    
     Assert.assertFalse(ProgressTracker.isProgressLine("Starting reading targets of 4 shortcuts..."));
     
     Assert.assertFalse(ProgressTracker.isProgressLine(""));
@@ -185,5 +187,25 @@ public class ProgressTrackerTest {
     
     Assert.assertEquals(updates, List.of("Parsing read results=900=0"    , "Parsing read results=900=100"
                                        , "Summarizing read results=900=0", "Summarizing read results=900=100"));
+  }
+  
+  /**
+   * Tests that the progress lines of the Java one-by-one update loop set the updating phase, the total and the
+   * percentage (MWS-0052, live run 02).
+   */
+  @Test
+  void trackerReportsTheOneByOneUpdatingPhase() {
+  
+    final List<String> updates = new ArrayList<>();
+    
+    final ProgressTracker tracker = new ProgressTracker(
+                                        update -> updates.add(update.phase() + "=" + update.total() + "="
+                                                            + update.percentage()));
+                                                            
+    tracker.accept("Updating shortcuts: 1,423 / 13,388 (11%) - 1 updated, 1,423 skipped");
+    
+    tracker.accept("Updating shortcuts: 13,388 / 13,388 (100%) - 1 updated, 1,423 skipped");
+    
+    Assert.assertEquals(updates, List.of("Updating shortcuts=13388=11", "Updating shortcuts=13388=100"));
   }
 }

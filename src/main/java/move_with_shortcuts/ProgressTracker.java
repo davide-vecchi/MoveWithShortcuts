@@ -105,6 +105,11 @@ final class ProgressTracker {
   private static final String UPDATING_PREFIX = "Starting updating the targets and/or work folders of ";
   
   /**
+   * The prefix of the progress lines written by the Java one-by-one update loop.
+   */
+  private static final String UPDATING_JAVA_PREFIX = PHASE_UPDATING + ": ";
+  
+  /**
    * The prefix of the PowerShell scripts' completion line.
    */
   private static final String COMPLETED_PREFIX = "Completed. Processed ";
@@ -191,6 +196,10 @@ final class ProgressTracker {
       
       setPhase(PHASE_UPDATING);
     }
+    else if (text.startsWith(UPDATING_JAVA_PREFIX)) {
+    
+      reportProgress(PHASE_UPDATING, text);
+    }
     else if (text.startsWith(ANALYZING_PREFIX)) {
     
       reportProgress(PHASE_ANALYZING, text);
@@ -266,6 +275,7 @@ final class ProgressTracker {
       final String text = line.strip();
       
       result = text.endsWith("%)")
+            || text.startsWith(UPDATING_JAVA_PREFIX)
             || text.startsWith(ANALYZING_PREFIX)    || text.startsWith(FINALIZING_PREFIX)
             || text.startsWith(PARSING_PREFIX)      || text.startsWith(SUMMARIZING_PREFIX);
     }

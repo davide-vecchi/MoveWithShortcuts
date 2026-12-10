@@ -33,6 +33,10 @@
 
 ### Fixed
 
+- The progress lines of the `mslinks-one-by-one` updater are recognised again: they no longer flood the
+  operation-detail area, and the progress bar shows the `Updating shortcuts` phase with the percentage actually reached
+  (MWS-0052, live run 02).
+
 
 ### Internal changes
 
