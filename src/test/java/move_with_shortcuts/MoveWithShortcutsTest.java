@@ -567,8 +567,6 @@ public class MoveWithShortcutsTest {
   
     remove__WinShortcutsUpdater_OneByOne__HavingShortcutUpdater(WinShortcutUpdater_DeepSeek_NoLibs01.class);
     
-    remove__WinShortcutsUpdater_OneByOne__HavingShortcutUpdater(WinShortcutUpdater_mslinks.class);
-    
     for (final IShortcutsUpdater u : this.updatersToTest) {
     
       this.devLog.log("matchingLinkUpdated() with " + u + NL);
@@ -607,12 +605,9 @@ public class MoveWithShortcutsTest {
     }
   }
   
-  @SuppressWarnings("deprecation")
   @Test
   void nonMatchingLinkUntouched() throws Throwable {
   
-    remove__WinShortcutsUpdater_OneByOne__HavingShortcutUpdater(WinShortcutUpdater_mslinks.class);
-    
     for (final IShortcutsUpdater u : this.updatersToTest) {
     
       this.devLog.log("nonMatchingLinkUntouched() with " + u + NL);
@@ -804,6 +799,9 @@ public class MoveWithShortcutsTest {
   
     remove__WinShortcutsUpdater_OneByOne__HavingShortcutUpdater(WinShortcutUpdater_DeepSeek_NoLibs01.class);
     
+    // : This test checks that a file move also remaps the work folder ("Start in") of the shortcuts whose target was
+    //   remapped. WinShortcutUpdater_mslinks updates the target only, so it cannot pass step 8.1b yet; see its class
+    //   javadoc for the limitation (MWS-0043) :
     remove__WinShortcutsUpdater_OneByOne__HavingShortcutUpdater(WinShortcutUpdater_mslinks.class);
     
     for (final IShortcutsUpdater u : this.updatersToTest) {
@@ -1530,6 +1528,10 @@ public class MoveWithShortcutsTest {
     
     Assert.assertEquals(ShortcutsUpdaterKind.parse("PS-SCRIPTS-MULTI"), ShortcutsUpdaterKind.PS_SCRIPTS_MULTI);
     
+    Assert.assertTrue(asList(ShortcutsUpdaterKind.ids()).contains("mslinks-one-by-one"));
+    
+    Assert.assertEquals(ShortcutsUpdaterKind.parse("MSLINKS-ONE-BY-ONE"), ShortcutsUpdaterKind.MSLINKS_ONE_BY_ONE);
+    
     Assert.assertEquals(ShortcutsUpdaterKind.defaultKind(), ShortcutsUpdaterKind.PS_SCRIPTS_MULTI);
     
     Assert.assertFalse(ShortcutsUpdaterKind.PS_SCRIPTS_MULTI.getDescription().isBlank());
@@ -1763,10 +1765,10 @@ public class MoveWithShortcutsTest {
   
   /**
    * Removes from {@link #updatersToTest} the ones that are instances of {@link WinShortcutsUpdater_OneByOne} and {@link WinShortcutsUpdater_OneByOne#shortcutTargetUpdater
-   * have} the given {@code unwantedUpdater} as the object to operate on the single shortcut.<br>This is because
-   * currently (2026-07-14) some of them, namely {@link WinShortcutUpdater_DeepSeek_NoLibs01} and {@link
-   * WinShortcutUpdater_mslinks} are deprecated because they don't work in certain situations, so the tests that would
-   * fail because of that must avoid to test them, and they avoid that by using this method.
+   * have} the given {@code unwantedUpdater} as the object to operate on the single shortcut.<br>This is used by the
+   * tests that a given implementation cannot pass (2026-12-10): {@link WinShortcutUpdater_DeepSeek_NoLibs01} is
+   * deprecated because it does not work in certain situations, and {@link WinShortcutUpdater_mslinks} updates the
+   * target only, so it cannot satisfy a test that also checks the work folder ("Start in").
    *
    * @param unwantedClass The class of the {@link IShortcutUpdater} that, if used by the {@link #updatersToTest}
    *                        that are instances of {@link WinShortcutsUpdater_OneByOne}, causes those updaters to be

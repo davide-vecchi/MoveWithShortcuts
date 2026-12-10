@@ -22,6 +22,11 @@
 
 ### Added
 
+- The `mslinks-one-by-one` shortcuts-updater kind, which runs `WinShortcutsUpdater_OneByOne` over
+  `WinShortcutUpdater_mslinks`; it is selectable with `-shortcuts-updater mslinks-one-by-one` or in the GUI combo
+  box, and `ps-scripts-multi` remains the default. It updates targets only, not the work folder ("Start in") of the
+  shortcuts (MWS-0043).
+
 
 ### Removed
 
@@ -30,5 +35,9 @@
 
 
 ### Internal changes
+
+- The one-by-one updater that delegates to `WinShortcutUpdater_mslinks` is exercised by `matchingLinkUpdated` and
+  `nonMatchingLinkUntouched` again; `testExecute01` still excludes it, because its step 8.1b checks that the work
+  folder is remapped and that updater does not update work folders (MWS-0043).
 
 - Run Mockito's agent from JVM startup (`-javaagent` on `mockito-core` plus `-Xshare:off` in surefire's `argLine`) instead of letting it self-attach: the test output no longer carries the `Java agent has been loaded dynamically` warnings and the CDS note (DLibs-0005).

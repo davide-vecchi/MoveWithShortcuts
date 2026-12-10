@@ -6,6 +6,8 @@ package move_with_shortcuts;
 
 import application.AAppContext;
 import dfile.shortcut.IShortcutsUpdater;
+import dfile.shortcut.WinShortcutUpdater_mslinks;
+import dfile.shortcut.WinShortcutsUpdater_OneByOne;
 import dfile.shortcut.WinShortcutsUpdater_PSScriptsMulti;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -30,8 +32,17 @@ enum ShortcutsUpdaterKind {
    */
   PS_SCRIPTS_MULTI(    "ps-scripts-multi"
     , "PowerShell, one process for all shortcuts (WScript.Shell COM)."
-    , ac -> WinShortcutsUpdater_PSScriptsMulti.newInstance(null, ac));
-  // The JNA-based implementation will be added by TASK-28.
+    , ac -> WinShortcutsUpdater_PSScriptsMulti.newInstance(null, ac)),
+    
+  /**
+   * The mslinks-based updater, wrapped in the one-by-one updater that adds the interactive questions and the
+   * pause-for-user-input behavior. It updates the target only, not the work folder.
+   */
+  MSLINKS_ONE_BY_ONE(  "mslinks-one-by-one"
+    , "One-by-one updater (WinShortcutsUpdater_OneByOne) to WinShortcutUpdater_mslinks."
+    , ac -> WinShortcutsUpdater_OneByOne.newInstance(WinShortcutUpdater_mslinks.newInstance(ac.devLog), MoveWithShortcuts.CANCEL_CHARS, ac));
+  
+  // The JNA-based implementation will be added by MWS-0028.
   
   /**
    * The identifier used on the command line and in the configuration to select this kind.
