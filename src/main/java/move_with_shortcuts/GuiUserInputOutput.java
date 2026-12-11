@@ -18,8 +18,8 @@ import static dutil.string.TextUtilities.LFChar;
 
 
 /**
- * The silent user I/O used by the GUI : it forwards the progress lines received from the updater to the GUI progress
- * reporter, forwards the execution texts to the GUI operation-detail area, and discards all other output.
+ * The silent user I/O used by the GUI : it forwards every progress line, whichever output method wrote it, to the GUI
+ * progress reporter, forwards the execution texts to the GUI operation-detail area, and discards all other output.
  */
 final class GuiUserInputOutput extends NeutralUserInputOutput {
 
@@ -74,8 +74,7 @@ final class GuiUserInputOutput extends NeutralUserInputOutput {
   
   
   /**
-   * Parses the given line for a progress update and forwards it to the operation-detail area when it is not a progress
-   * line.
+   * Forwards the given line, which {@link #forwardLine(String)} parses for a progress update before showing it.
    *
    * @param line The output line.
    *
@@ -84,12 +83,8 @@ final class GuiUserInputOutput extends NeutralUserInputOutput {
   @Override
   public String outLine(String line) {
   
-    this.progressTracker.accept(line);
+    appendLine(line);
     
-    if (! ProgressTracker.isProgressLine(line)) {
-    
-      appendLine(line);
-    }
     return super.outLine(line);
   }
   
@@ -197,11 +192,11 @@ final class GuiUserInputOutput extends NeutralUserInputOutput {
       
       this.pendingText.setLength(ZERO_i);
       
-      reportText(GuiTextKind.NORMAL, text);
+      forwardLine(text);
     }
     else {
     
-      reportText(GuiTextKind.NORMAL, line);
+      forwardLine(line);
     }
   }
   
@@ -251,7 +246,7 @@ final class GuiUserInputOutput extends NeutralUserInputOutput {
                                
       this.pendingText.delete(ZERO_i, lineBreakIndex + lineBreakLength);
       
-      reportText(GuiTextKind.NORMAL, line);
+      forwardLine(line);
       
       lineBreakIndex = findLineBreak(this.pendingText);
     }
@@ -293,7 +288,23 @@ final class GuiUserInputOutput extends NeutralUserInputOutput {
       
       this.pendingText.setLength(ZERO_i);
       
-      reportText(GuiTextKind.NORMAL, text);
+      forwardLine(text);
+    }
+  }
+  
+  /**
+   * Parses the given complete line for a progress update and forwards it to the operation-detail area when it is not a
+   * progress line, so that no updater can bypass the progress tracker by choosing another output method.
+   *
+   * @param line The complete line, or {@code null}.
+   */
+  private void forwardLine(String line) {
+  
+    this.progressTracker.accept(line);
+    
+    if (! ProgressTracker.isProgressLine(line)) {
+    
+      reportText(GuiTextKind.NORMAL, line);
     }
   }
   

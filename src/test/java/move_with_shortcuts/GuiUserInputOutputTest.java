@@ -131,6 +131,46 @@ public class GuiUserInputOutputTest {
   }
   
   /**
+   * Tests that a progress line written through {@code outChars} is tracked and kept out of the operation-detail area.
+   */
+  @Test
+  void filtersProgressLinesReceivedAsChars() {
+  
+    final List<String> texts = new ArrayList<>();
+    
+    final List<ProgressUpdate> updates = new ArrayList<>();
+    
+    final GuiUserInputOutput userIO = newUserIO(texts, updates);
+    
+    userIO.outChars("Updating shortcuts: 12,184 / 13,388 (91%) - 3 updated, 1,423 skipped" + NL);
+    
+    Assert.assertTrue(texts.isEmpty());
+    
+    Assert.assertEquals(updates.size(), 1);
+    
+    Assert.assertEquals(updates.get(0).phase(), ProgressTracker.PHASE_UPDATING);
+    Assert.assertEquals(updates.get(0).total(), 13388);
+    Assert.assertEquals(updates.get(0).percentage(), 91);
+  }
+  
+  /**
+   * Tests that a progress line accumulated without a line break and closed by {@code outLine} is filtered too.
+   */
+  @Test
+  void filtersProgressLinesFlushedWithoutLineBreak() {
+  
+    final List<String> texts = new ArrayList<>();
+    
+    final GuiUserInputOutput userIO = newUserIO(texts);
+    
+    userIO.outChars("Updating shortcuts: 12,184 / 13,388 (91%)");
+    
+    userIO.outLine();
+    
+    Assert.assertTrue(texts.isEmpty());
+  }
+  
+  /**
    * Creates a user I/O that records the forwarded texts.
    *
    * @param texts The list that receives the recorded texts.
@@ -139,10 +179,28 @@ public class GuiUserInputOutputTest {
    */
   private static GuiUserInputOutput newUserIO(List<String> texts) {
   
+    return newUserIO(texts, new ArrayList<>());
+  }
+  
+  /**
+   * Creates a user I/O that records the forwarded texts and the progress updates.
+   *
+   * @param texts The list that receives the recorded texts.<br>
+   *
+   * @param updates The list that receives the progress updates.
+   *
+   * @return The user I/O.
+   */
+  private static GuiUserInputOutput newUserIO(List<String> texts, List<ProgressUpdate> updates) {
+  
     final GuiTextReporter textReporter = GuiTextReporter.newInstance();
     
     textReporter.setListener(update -> texts.add(update.kind() + "=" + update.text()));
     
-    return GuiUserInputOutput.newInstance(GuiProgressReporter.newInstance(), textReporter);
+    final GuiProgressReporter progressReporter = GuiProgressReporter.newInstance();
+    
+    progressReporter.setListener(updates::add);
+    
+    return GuiUserInputOutput.newInstance(progressReporter, textReporter);
   }
 }

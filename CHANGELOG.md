@@ -33,6 +33,12 @@
 
 ### Fixed
 
+- Progress lines are recognised whichever output method wrote them: the texts received through `outChars` and
+  `asIsChars` are split into lines and run through the progress tracker like the ones received through `outLine`, so
+  the `mslinks-one-by-one` updater's progress no longer fills the operation-detail area and the bar advances through
+  the `Updating shortcuts` phase. The line was recomposed correctly but travelled on a channel the GUI did not filter
+  (MWS-0054, live run 01).
+
 - The progress lines of the `mslinks-one-by-one` updater are recognised again: they no longer flood the
   operation-detail area, and the progress bar shows the `Updating shortcuts` phase with the percentage actually reached
   (MWS-0052, live run 02).
