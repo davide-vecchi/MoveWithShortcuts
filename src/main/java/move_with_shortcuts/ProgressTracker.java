@@ -4,6 +4,7 @@
 package move_with_shortcuts;
 
 
+import dfile.shortcut.IShortcutUpdater;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -47,27 +48,27 @@ final class ProgressTracker {
   /**
    * The phase label for the Java loop that analyzes the read shortcuts.
    */
-  static final String PHASE_ANALYZING = "Analyzing shortcuts";
+  static final String PHASE_ANALYZING = IShortcutUpdater.PHASE_ANALYZING;
   
   /**
-   * The phase label for the PowerShell loop that updates the shortcuts.
+   * The phase label for the loops that update the shortcuts, shared with the updaters that write the progress lines.
    */
-  static final String PHASE_UPDATING = "Updating shortcuts";
+  static final String PHASE_UPDATING = IShortcutUpdater.PHASE_UPDATING;
   
   /**
    * The phase label for the Java loop that processes the update outcomes.
    */
-  static final String PHASE_FINALIZING = "Finalizing";
+  static final String PHASE_FINALIZING = IShortcutUpdater.PHASE_FINALIZING;
   
   /**
    * The phase label for the Java loop that parses the rows of the file with the shortcuts read by PowerShell.
    */
-  static final String PHASE_PARSING = "Parsing read results";
+  static final String PHASE_PARSING = IShortcutUpdater.PHASE_PARSING;
   
   /**
    * The phase label for the Java loop that shows the reading outcomes.
    */
-  static final String PHASE_SUMMARIZING = "Summarizing read results";
+  static final String PHASE_SUMMARIZING = IShortcutUpdater.PHASE_SUMMARIZING;
   
   /**
    * The percentage value that means "the exact percentage is not known yet".

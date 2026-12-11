@@ -4,6 +4,7 @@
 package move_with_shortcuts;
 
 
+import dfile.shortcut.IShortcutUpdater;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -207,5 +208,30 @@ public class ProgressTrackerTest {
     tracker.accept("Updating shortcuts: 13,388 / 13,388 (100%) - 1 updated, 1,423 skipped");
     
     Assert.assertEquals(updates, List.of("Updating shortcuts=13388=11", "Updating shortcuts=13388=100"));
+  }
+  
+  /**
+   * Tests that a line composed by {@link IShortcutUpdater#progressLine(String, long, long, String)} - the only shape
+   * the updaters may write - is recognised and parsed for every Java phase, with an integer percentage (MWS-0055).
+   */
+  @Test
+  void trackerRecognizesEveryComposedProgressLine() {
+  
+    final List<String> updates = new ArrayList<>();
+    
+    final ProgressTracker tracker = new ProgressTracker(
+                                        update -> updates.add(update.phase() + "=" + update.total() + "="
+                                                            + update.percentage()));
+                                                            
+    tracker.accept(IShortcutUpdater.progressLine(IShortcutUpdater.PHASE_ANALYZING , 0L, 4L, null));
+    
+    tracker.accept(IShortcutUpdater.progressLine(IShortcutUpdater.PHASE_ANALYZING , 1L, 4L, null));
+    
+    tracker.accept(IShortcutUpdater.progressLine(IShortcutUpdater.PHASE_FINALIZING, 4L, 4L, "3 updated"));
+    
+    tracker.accept(IShortcutUpdater.progressLine(IShortcutUpdater.PHASE_PARSING   , 4L, 4L, null));
+    
+    Assert.assertEquals(updates, List.of("Analyzing shortcuts=4=0"    , "Analyzing shortcuts=4=25"
+                                       , "Finalizing=4=100"           , "Parsing read results=4=100"));
   }
 }

@@ -7,6 +7,10 @@
 
 ### Changed
 
+- `ProgressTracker` takes the `Analyzing shortcuts`, `Updating shortcuts`, `Finalizing`, `Parsing read results` and
+  `Summarizing read results` labels from `IShortcutUpdater`, so a label and the line that an updater writes cannot drift
+  apart any more (MWS-0055).
+
 - Update the `dutil` dependency to its latest version.
 
 - Update the `duserinputoutput` dependency to its latest version.
