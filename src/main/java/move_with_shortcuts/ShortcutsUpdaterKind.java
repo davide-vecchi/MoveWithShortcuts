@@ -36,7 +36,7 @@ enum ShortcutsUpdaterKind {
     
   /**
    * The mslinks-based updater, wrapped in the one-by-one updater that adds the interactive questions and the
-   * pause-for-user-input behavior. It updates the target only, not the work folder.
+   * pause-for-user-input behavior.
    */
   MSLINKS_ONE_BY_ONE(  "mslinks-one-by-one"
     , "One-by-one updater (WinShortcutsUpdater_OneByOne) to WinShortcutUpdater_mslinks."
