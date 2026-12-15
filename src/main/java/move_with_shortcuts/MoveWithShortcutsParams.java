@@ -7,7 +7,6 @@ package move_with_shortcuts;
 import dlog.log.Log;
 import dparam.AParams;
 import dparam.ParamMono;
-import dutil.string.value_parser.BooleanStringParser;
 import dutil.string.value_parser.IntegerStringParser;
 import dutil.string.value_parser.NeutralStringParser;
 import jakarta.validation.constraints.NotNull;
@@ -154,17 +153,14 @@ public final class MoveWithShortcutsParams extends AParams<Object> {
     this.shortcutsUpdater.setValueParser(new NeutralStringParser())
                         .loadOptionalValue(ShortcutsUpdaterKind.defaultKind().getId());
                         
-    this.createContextMenu.setValueParser(new BooleanStringParser())
-                          .loadOptionalValue(TRUE);
-                          
-    this.console.setValueParser(new BooleanStringParser())
-                .loadOptionalValue(FALSE);
+    loadBooleanParam(this.createContextMenu, TRUE);
+    
+    loadBooleanParam(this.console, FALSE);
                 
     this.defaultSearchPath.setValueParser(new NeutralStringParser())
                           .loadOptionalValue(null);
                           
-    this.preserveShortcutTimestamps.setValueParser(new BooleanStringParser())
-                                   .loadOptionalValue(FALSE);
+    loadBooleanParam(this.preserveShortcutTimestamps, FALSE);
                                    
     this.statusAreaFontFamily.setValueParser(new NeutralStringParser())
                              .loadOptionalValue(null);

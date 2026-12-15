@@ -46,6 +46,10 @@
   operation-detail area, and the progress bar shows the `Updating shortcuts` phase with the percentage actually reached
   (MWS-0052, live run 02).
 
+- An invalid boolean value for `CreateContextMenu`, `Console` or `PreserveShortcutTimestamps` is now reported with the
+  standard parameter-validation message (parameter name, value, accepted forms and configuration source) instead of only
+  the bare parser text; these parameters are loaded through `AParams.loadBooleanParam`.
+
 
 ### Internal changes
 
