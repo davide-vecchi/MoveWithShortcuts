@@ -68,7 +68,8 @@ automatic events converge on one MWS internal operation:
 ### 3.1 Build shape
 
 - PB/Win 10.04: `#COMPILER PBWIN 10`, `#COMPILE EXE "MwsRenameWatcher.exe"`, `#DIM ALL`,
-  `#INCLUDE ONCE "Win32API.inc"`, `/I"C:\PBWin10\WinAPI"`, CRLF + ASCII/ANSI source.
+  `#INCLUDE ONCE "Win32API.inc"`, `/I"%PBWin10Path%\WinAPI"` (from the `PBWin10Path` env var; PB source itself
+  does not expand env vars), CRLF + ASCII/ANSI source.
 - Sources should stay small and modular (e.g. `main.bas`, optional `.inc` for protocol/constants), all in the task
   workspace until relocated.
 - No visible UI/console window. It is a background helper process launched by MWS.
