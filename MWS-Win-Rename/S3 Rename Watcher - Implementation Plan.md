@@ -1,4 +1,4 @@
-# MWS S3 — Global Rename Watcher: Implementation Plan
+# MWS S3 ("Scenario 3") — Global Rename Watcher: Implementation Plan
 
 **Status:** Draft v0.1 — for review with the user before any coding.
 **Created:** 2026-12-21 (OC PowerBASIC dev session 0001).
@@ -7,7 +7,9 @@
 **Repo state:** Task workspace now lives in the MWS repo; not yet committed by the user.
 **Target program:** MWS (MoveWithShortcuts), the user's existing Java application.
 **Scope:** **S3 only** — notify MWS after a file or folder rename completes, with the old and new paths, so MWS
-can update all `.lnk` shortcuts pointing at the old path. S2 (Explorer-to-Explorer drag-drop) is deferred.
+can update all `.lnk` shortcuts pointing at the old path.
+
+S2 ("Scenario 2") (Explorer-to-Explorer drag-drop) is deferred.
 
 ## 1. Requirement and constraints
 
