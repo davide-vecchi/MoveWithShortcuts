@@ -2,9 +2,9 @@
 
 **Status:** Draft v0.1 — for review with the user before any coding.
 **Created:** 2026-12-21 (OC PowerBASIC dev session 0001).
-**Task workspace:** `H:\Users\Davide\Davide\Sviluppo\REPOS\MoveWithShortcuts\MWS-Win-Rename\`
-**PB source folder:** `H:\Users\Davide\Davide\Sviluppo\REPOS\MoveWithShortcuts\MWS-Win-Rename\PB\`
-**Repo state:** Task workspace now lives in the MWS repo; not yet committed by the user.
+**Task workspace:** `MoveWithShortcuts\MWS-Win-Rename\`
+**PB source folder:** `MoveWithShortcuts\MWS-Win-Rename\PB\`
+**Repo state:** Task workspace lives in the MWS repo; the plan was committed there as `119fd32`.
 **Target program:** MWS (MoveWithShortcuts), the user's existing Java application.
 **Scope:** **S3 only** — notify MWS after a file or folder rename completes, with the old and new paths, so MWS
 can update all `.lnk` shortcuts pointing at the old path.
@@ -70,7 +70,8 @@ automatic events converge on one MWS internal operation:
 ### 3.1 Build shape
 
 - PB/Win 10.04: `#COMPILER PBWIN 10`, `#COMPILE EXE "MwsRenameWatcher.exe"`, `#DIM ALL`,
-  `#INCLUDE ONCE "Win32API.inc"`, `/I"C:\PBWin10\WinAPI"`, CRLF + ASCII/ANSI source.
+  `#INCLUDE ONCE "Win32API.inc"`, `/I"%PBWin10Path%\WinAPI"` (from the `PBWin10Path` env var; PB source itself
+  does not expand env vars), CRLF + ASCII/ANSI source.
 - Sources should stay small and modular (e.g. `main.bas`, optional `.inc` for protocol/constants), all in the task
   workspace until relocated.
 - No visible UI/console window. It is a background helper process launched by MWS.
@@ -237,8 +238,9 @@ a named pipe or local TCP loopback (decide in M0; document in the task notes).
 - Implement hidden notification window/message loop, registration/deregistration, PIDL→path conversion, event
   filtering/dedupe, ready/error frames, graceful shutdown.
 - Put PB source files in the task workspace's `PB\` subfolder. Keep debug logging optional. Build with
-  `H:\Users\Davide\Davide\Sviluppo\REPOS\PB-dev\tools\build.ps1` (or a direct PBWin command); source files
-  CRLF/ASCII.
+  `REPOS\PB-dev\tools\build.ps1` (`REPOS` is the unique root folder containing all modules; `PB-dev` sits directly
+  under it, independent of where `MoveWithShortcuts` is nested under `REPOS`), or a direct PBWin command. Source
+  files CRLF/ASCII.
 - Add a small stand-alone test mode/harness (or log mode) to verify events without MWS.
 
 ### M2 — Java watcher client / protocol test harness
